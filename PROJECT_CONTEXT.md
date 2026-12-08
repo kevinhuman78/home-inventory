@@ -45,9 +45,11 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
 | `:androidApp:assembleDebug` | Passes: 12 MB debug APK against API 37.2 |
 | Gradle wrapper | **Works:** Android Studio on hub1 synced and built through it with Gradle 9.8.1. `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
-| CI (`.github/workflows/ci.yml`) | **Green on first run**, 8 Dec 2026 (run 48049660969, `kevinhuman78/home-inventory`, private): wrapper validation, Python gate, core tests + catalogCheck (31 templates, 0 errors), Android debug APK (AGP fetched platform 37.2 on the runner). Actions then bumped to current majors (checkout v5, setup-java v5, setup-python v6, gradle/actions v5, upload-artifact v5) to clear Node 20 deprecation warnings |
+| CI (`.github/workflows/ci.yml`) | **Green on first run**, 8 Dec 2026 (run 48049660969, `kevinhuman78/home-inventory`, private): wrapper validation, Python gate, core tests + catalogCheck (31 templates, 0 errors), Android debug APK (AGP fetched platform 37.2 on the runner). Actions then bumped to current majors (checkout v5, setup-java v5, setup-python v6, gradle/actions v5, upload-artifact v5) to clear Node 20 deprecation warnings; second run also green, one warning left for upload-artifact v5 (move to v6) |
 | Running the app | **Launched on an emulator, 8 Dec 2026** — Android Studio on the owner's Windows PC (hub1), "Medium Phone API 37.0" emulator. Gradle 9.8.1 sync succeeded (Studio installed SDK Platform 37.2 itself), debug build + install in ~1.5 min. Rooms screen rendered with the catalogue loaded; opened Living Room, captured two stub items, confirmed one — counts updated correctly. The camera is still a stub |
 | iOS | Never built (needs macOS + Xcode) |
+
+**Source of truth is now the GitHub repo** `kevinhuman78/home-inventory` (private, branch `main`). The project docs here are a mirror; if they disagree, the repo wins.
 
 Note on file names in this project: docs written by Claude without a folder land under `claude/`, so the new files appear as `claude/gradlew`, `claude/gradlew.bat`, `claude/gradle__wrapper__gradle-wrapper.properties` and `claude/.github__workflows__ci.yml`. Their repo paths are `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` and `.github/workflows/ci.yml`.
 
@@ -62,7 +64,6 @@ Note on file names in this project: docs written by Claude without a folder land
 7. Android SDK installed without sudo; `assembleDebug` succeeded after removing `iosX64` and bumping compileSdk to 37.2.
 8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
 9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
-
 10. Pushed to GitHub (`kevinhuman78/home-inventory`, private); the first CI run passed all four jobs.
 
 ## Suggested next steps, in order

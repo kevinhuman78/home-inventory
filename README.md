@@ -2,7 +2,7 @@
 
 Android and iOS from one codebase: a home inventory app that photographs what is in a room, recognises it, and produces an evidence package for an insurance claim.
 
-The plan is in the roadmap document (§4–§8 and Appendix B). This repository is **Phase 1, partly built**: the shared core is complete and tested, the Compose UI compiles into a debug APK for Android but has never been run or built for iOS, and the database, camera and platform storage are stubs.
+The plan is in the roadmap document (§4–§8 and Appendix B). This repository is **Phase 1, partly built**: the shared core is complete and tested, the Compose UI builds and runs on an Android emulator but has never been built for iOS, and the database, camera and platform storage are stubs.
 
 ## Structure
 
@@ -150,10 +150,10 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 | Phase | State |
 |---|---|
 | 0 — Recognition spike | Not started |
-| 1 — Foundation | **Partial**: model, catalogue, validation and tests done; wrapper and CI written; database, camera and storage are stubs |
+| 1 — Foundation | **Partial**: model, catalogue, validation and tests done; wrapper and CI green; app launches on an emulator; database, camera and storage are stubs |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
 | 5–6 | Not started |
 
-Next concrete steps: boot the APK on a device, build iOS on a Mac, run the Phase 0 recognition spike, then SQLDelight in `core`, CameraX and AVFoundation behind the existing `ImageRef` contract, then ML Kit behind `OnDeviceRecogniser`.
+Next concrete steps: build iOS on a Mac, try a real Android phone, run the Phase 0 recognition spike, then SQLDelight in `core`, CameraX and AVFoundation behind the existing `ImageRef` contract, then ML Kit behind `OnDeviceRecogniser`.
