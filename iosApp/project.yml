@@ -28,10 +28,10 @@ targets:
     info:
       path: iosApp/Info.plist
       properties:
-        CFBundleDisplayName: Home Inventory
+        CFBundleDisplayName: BeforeTheLoss
         UILaunchScreen: {}
         NSCameraUsageDescription: >-
-          Home Inventory uses the camera to photograph the items in your rooms so
+          BeforeTheLoss uses the camera to photograph the items in your rooms so
           they can be listed and valued.
 
     preBuildScripts:

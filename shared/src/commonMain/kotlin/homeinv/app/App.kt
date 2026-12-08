@@ -93,7 +93,7 @@ class InventoryState {
 private fun RoomsScreen(state: InventoryState) {
     val totals = InventorySummary.totalsByRoom(state.items)
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Home inventory", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text("BeforeTheLoss", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(
             "Whole home: ${InventorySummary.total(state.items).formatted()}",
             style = MaterialTheme.typography.bodyMedium,

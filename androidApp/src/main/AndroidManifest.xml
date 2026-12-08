@@ -8,7 +8,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Home Inventory"
+        android:label="BeforeTheLoss"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
