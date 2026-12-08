@@ -16,7 +16,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | --- | --- |
 | Platforms | Android + iOS from day one, one codebase: Kotlin Multiplatform + Compose Multiplatform |
 | Module layout | `core/` (pure Kotlin), `shared/` (Compose UI), `androidApp/`, `iosApp/`, `spec/` — forced by AGP 9 |
-| Category catalogue | 32 templates + `other` fallback, as data (`spec/category-templates.v1.json`, content 2026.12.2), shippable over the air. `audio_equipment` and `musical_instrument` added after Phase 0; ROADMAP Appendix B still describes the original 30 |
+| Category catalogue | 32 templates + `other` fallback, as data (`spec/category-templates.v1.json`, content 2026.12.2), shippable over the air. `audio_equipment` and `musical_instrument` added after Phase 0 (ROADMAP Appendix B updated to match) |
 | Value bands | Placeholders only (`valueBandSource: placeholder-estimate-2026-12`); must be sourced before users see them |
 | Catalogue validation | `spec/validate_catalog.py` (commit gate) + `CatalogValidator` in `core` (on-device), same rules |
 | Toolchain pins | Kotlin 2.5.0, Gradle 9.8.1, AGP 9.4.1, Compose Multiplatform 1.13.0, compileSdk 37.2, targetSdk 36 |
@@ -24,7 +24,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | First real user | **The owner** (8 Dec 2026). Phase 0's 50 test photos are shot in the owner's own home |
 | App name | **BeforeTheLoss** (owner, 8 Dec 2026). Owner checked the app stores and the web the same day: available, no conflicts found (owner's search; a formal trademark-office search has not been recorded). Shown as the Android launcher label, the iOS display name and the home-screen title. Code identifiers are unchanged: package `homeinv.*`, applicationId / bundle id `app.homeinv`, repo `home-inventory` — the applicationId and bundle id become permanent at the first store upload, so settle them before Phase 5 |
 | App icon | **Evidence Frame, navy + mint** (owner, 8 Dec 2026): white viewfinder brackets around a mint house with a door, on navy `#0F1E33` (mint `#3FB68B`). Picked from six concepts on the design canvas "BeforeTheLoss app icon concepts". All assets come from `design/icon/make_icons.py` (needs rsvg-convert + ImageMagick): iOS 1024 single-size AppIcon with dark and tinted appearances; Android adaptive icon (glyph at 70% to clear the safe zone) with a themed monochrome layer, plus legacy PNG mipmaps for API 24–25; a 512 px Play Store icon. Main app only — the Phase 0 spike keeps the default icon |
-| Phase 0 result | **Decided, 8 Dec 2026 (owner approved)** — `docs/phase0-decision.md`. On-device category 17/50 (34%, target 80%: fails); Claude Haiku 5.5 42/47 answered (89%); ≈ $0.025 per 100 items. Decided: **Claude Haiku 5.5 is tier 2; the cloud decides the category, ML Kit is kept for text (brand/model/serial) and offline capture** — this reverses ROADMAP §4.1–4.2's tier-1-first design; added Audio equipment and (owner's request) Musical instrument categories. Serial plates (5 photos): OCR 4/5 and Claude 4/5; where they agreed they were always right, where they disagreed both were wrong → rule: pre-fill a serial only when OCR and cloud agree, otherwise ask |
+| Phase 0 result | **Decided, 8 Dec 2026 (owner approved)** — `docs/phase0-decision.md`. On-device category 17/50 (34%, target 80%: fails); Claude Haiku 5.5 42/47 answered (89%); ≈ $0.025 per 100 items. Decided: **Claude Haiku 5.5 is tier 2; the cloud decides the category, ML Kit is kept for text (brand/model/serial) and offline capture** — ROADMAP §4 rewritten to match (it originally had on-device labels decide and the cloud only when unsure); added Audio equipment and (owner's request) Musical instrument categories. Serial plates (5 photos): OCR 4/5 and Claude 4/5; where they agreed they were always right, where they disagreed both were wrong → rule: pre-fill a serial only when OCR and cloud agree, otherwise ask |
 | CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APK. A manual workflow, "Publish APKs to branch", force-pushes the debug APK to the `apk-builds` branch so Claude can fetch it with git and attach it in chat (Actions artifact downloads are blocked from Claude's workspace). iOS added later on a macOS runner |
 
 ## Still open (roadmap §12)
@@ -37,7 +37,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 6. Personal tool or store product?
 7. Final applicationId / iOS bundle id (currently `app.homeinv`) — permanent once uploaded to a store.
 
-(Answered and removed from this list: Kotlin Multiplatform vs Android-first → one codebase; app name → BeforeTheLoss; first real user → the owner. ROADMAP §12 still lists them as open.)
+(Answered and removed from this list: Kotlin Multiplatform vs Android-first → one codebase; app name → BeforeTheLoss; first real user → the owner; tier-2 provider and which tier decides the category → Phase 0. ROADMAP §12 now lists these under "Decided".)
 
 ## Build state
 
@@ -54,6 +54,8 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Phase 0 spike (`spike/`) | **Finished and removed from the repo** (8 Dec 2026; still in git history). Was run on the owner's Galaxy S22: 50 items logged (v0.0.2, installed from a debug APK sent in chat; v0.0.1 failed every cloud call with "cannot open photo", a resize bug). v0.0.3 raises the cloud reply limit from 300 to 1,024 tokens after 3 truncated replies; built and used for 5 serial-plate photos (no cloud failures). Signed with a committed test-only key (`spike/phase0-debug.keystore`) so updates install over each other. Throwaway app: camera → ML Kit labels + OCR → real `LabelMatcher` → optional Claude call → owner picks the true category → CSV + running scores. APK ~53 MB (bundled ML Kit models), artifact `phase0-spike-apk`. See `spike/README.md` |
 | App icon assets | **Generated, not yet built into either app, not yet committed to the repo.** XML/JSON parse cleanly, the PNGs were checked by eye, and the generator re-runs pixel-identically. No Android or Xcode build has used them yet |
 | iOS | Never built (needs macOS + Xcode) |
+
+`ROADMAP.md` is now also in the repo (root), revised after Phase 0 on 8 Dec 2026.
 
 **Source of truth is now the GitHub repo** `kevinhuman78/home-inventory` (private, branch `main`). The project docs here are a mirror; if they disagree, the repo wins. CI workflows are in the repo only, not mirrored here.
 
@@ -83,8 +85,7 @@ Note on file names in this project: docs written by Claude without a folder land
 ## Suggested next steps, in order
 
 1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
-2. Update ROADMAP for the Phase 0 outcome: §4.1–4.2 (cloud decides the category), §4.4 (measured cost), Appendix B (two new categories), §12 (answered questions).
-3. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
+2. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
 
 Smaller items:
 
@@ -93,3 +94,4 @@ Smaller items:
 - Revisit targetSdk 36 vs compileSdk 37.2 before Play submission.
 - Migrate the deprecated `compose.*` dependency accessors to explicit coordinates on the next Compose bump.
 - Add a macOS CI job once iOS has built once by hand.
+19. ROADMAP revised for Phase 0 and added to the repo: title BeforeTheLoss; §4 rewritten (cloud model decides the category, ML Kit reads text and keeps capture offline, OCR-vs-cloud serial cross-check, measured cost); §6 stack rows; §7 Phase 0 marked done and Phase 3 re-scoped (new exit criterion: ≥ 80% categories right; serial plates measured on ≥ 20); §9 risks 1, 5, 8 updated and risk 10 (cloud provider dependency) added; §10 note on cloud recognition in the free tier; §12 split into Decided / Still open; Appendix B for 32 categories.
