@@ -2,7 +2,7 @@
 
 Android and iOS from one codebase: BeforeTheLoss is a home inventory app that photographs what is in a room, recognises it, and produces an evidence package for an insurance claim.
 
-The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 1, partly built**: the shared core is complete and tested, the Compose UI builds and runs on an Android emulator but has never been built for iOS, and the database, camera and platform storage are stubs.
+The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 1, mostly built on Android**: the shared core and the on-device database are tested; rooms and items are stored (checked on the owner's phone); CameraX capture and photo storage are built but not yet tried on a phone. Nothing has been built for iOS.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Then:
 
 ```bash
 # Shared core — needs only a JDK
-./gradlew :core:jvmTest          # 20 tests, incl. the database against real SQLite
+./gradlew :core:jvmTest          # 25 tests, incl. the database against real SQLite and the photo store
 ./gradlew :core:catalogCheck     # parses + validates the real catalogue, exits non-zero on errors
 python3 spec/validate_catalog.py spec/category-templates.v1.json
 
@@ -153,10 +153,10 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 | Phase | State |
 |---|---|
 | 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
-| 1 — Foundation | **In progress**: on-device database and repository done (20 tests); rooms and items entered by hand are stored (built, not yet tried on a phone); camera and photo storage not started; iOS never built |
+| 1 — Foundation | **Android nearly done**: database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage built (v0.3.0), not yet tried on a phone. iOS never built |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
 | 5–6 | Not started |
 
-Next concrete steps: build iOS on a Mac, try the real app on a phone, then SQLDelight in `core`, CameraX and AVFoundation behind the existing `ImageRef` contract, then ML Kit behind `OnDeviceRecogniser`.
+Next concrete steps: try v0.3.0's camera on a phone; build iOS on a Mac (AVFoundation camera and photo store still to write); then Phase 2, the walk-the-room loop.
