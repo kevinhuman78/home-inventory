@@ -52,7 +52,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Phase 0 spike (`spike/`) | **Built by CI, not yet run on a phone.** Throwaway app: camera → ML Kit labels + OCR → real `LabelMatcher` → optional Claude call → owner picks the true category → CSV + running scores. APK ~53 MB (bundled ML Kit models), artifact `phase0-spike-apk`. See `spike/README.md` |
 | iOS | Never built (needs macOS + Xcode) |
 
-**Source of truth is now the GitHub repo** `kevinhuman78/home-inventory` (private, branch `main`). The project docs here are a mirror; if they disagree, the repo wins.
+**Source of truth is now the GitHub repo** `kevinhuman78/home-inventory` (private, branch `main`). The project docs here are a mirror; if they disagree, the repo wins. The Phase 0 spike (`spike/`) and the CI changes that build it are in the repo only, not mirrored here.
 
 Note on file names in this project: docs written by Claude without a folder land under `claude/`, so the new files appear as `claude/gradlew`, `claude/gradlew.bat`, `claude/gradle__wrapper__gradle-wrapper.properties` and `claude/.github__workflows__ci.yml`. Their repo paths are `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` and `.github/workflows/ci.yml`.
 
