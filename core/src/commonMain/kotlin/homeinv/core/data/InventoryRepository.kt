@@ -194,7 +194,7 @@ class InventoryRepository(
         roomId = row.room_id,
         categoryKey = row.category_key,
         name = row.name,
-        values = q.valuesForItem(row.id).executeAsList().associate { it.field_key to FieldValue(it.value, sourceOf(it.source)) },
+        values = q.valuesForItem(row.id).executeAsList().associate { it.field_key to FieldValue(it.value_, sourceOf(it.source)) },
         photos = q.photosForItem(row.id).executeAsList().map {
             ItemPhoto(it.id, PhotoRole.fromSlug(it.role), it.path, it.width.toInt(), it.height.toInt(), it.captured_at)
         },
