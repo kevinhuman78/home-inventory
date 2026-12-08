@@ -1,0 +1,29 @@
+[versions]
+# Pinned to a mutually supported set: Kotlin 2.5.0 supports Gradle 8.14-9.8.1 and
+# AGP 8.8.2-9.4.1; AGP 9.4 requires Gradle 9.6.0+. Do not bump one without checking
+# the others: https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html
+kotlin = "2.5.0"
+agp = "9.4.1"
+composeMultiplatform = "1.13.0"
+kotlinxSerialization = "1.13.0"
+# androidx Compose 1.13.0 ships AAR metadata requiring compileSdk 37.1+, so the build
+# compiles against 37.2 (the newest stable platform). targetSdk stays an integer.
+androidCompileSdk = "37"
+androidCompileSdkMinor = "2"
+androidMinSdk = "24"
+androidTargetSdk = "36"
+androidxActivity = "1.12.0"
+
+[libraries]
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+# AGP 9 requires this plugin for modules that are both Android libraries and
+# Kotlin Multiplatform. com.android.library is no longer compatible with KMP.
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

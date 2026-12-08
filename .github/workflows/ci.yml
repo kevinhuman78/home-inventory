@@ -1,0 +1,76 @@
+name: CI
+
+# The checks that must be green before anything is built for a device (ROADMAP §6).
+# core and the catalogue need only a JDK and Python; the Android build is a
+# separate job so a red APK build never hides a red core, or the reverse.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wrapper:
+    name: Validate Gradle wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/wrapper-validation@v4
+
+  catalogue:
+    name: Catalogue gate (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Standard library only. Not --strict: the catalogue has 3 expected
+      # synonym warnings (different priorities), which are decisions, not bugs.
+      - run: python3 spec/validate_catalog.py spec/category-templates.v1.json
+
+  core:
+    name: Core tests + catalogCheck
+    needs: wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # --configure-on-demand keeps :shared and :androidApp unconfigured, so this
+      # job needs no Android SDK. iOS targets are skipped on Linux
+      # (kotlin.native.ignoreDisabledTargets=true).
+      - run: ./gradlew :core:jvmTest :core:catalogCheck --configure-on-demand --stacktrace
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-reports
+          path: core/build/reports/tests/
+
+  android:
+    name: Android debug APK
+    needs: wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # The runner ships an Android SDK with licences accepted; AGP downloads the
+      # missing compileSdk 37.2 platform and build-tools on first use.
+      - run: ./gradlew :androidApp:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: androidApp-debug-apk
+          path: androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14

@@ -1,0 +1,77 @@
+# Home Inventory App — project context
+
+This file carries the history of the project from its first workspace (Freebuff thread "Home Inventory App Roadmap", 8 December 2026) so that any new session can pick it up without the original chat.
+
+## The original brief (owner's words, condensed)
+
+- A home inventory app: pictures, descriptions and values of everything in a home, so a fire, theft or flood claim has a complete list and proof.
+- Take a picture → the app decodes as much as possible (it must tell a TV from a refrigerator so the form asks sensible questions) → the user fills in the rest.
+- Rooms: pick a room once (e.g. Living Room), then photograph everything in it without tagging each item with the room.
+- Also: create an item first, then place it in a room.
+- Originally "Android only, Apple later". **Changed by the owner:** build for Android and iOS together now, from one codebase.
+
+## Decisions made so far
+
+| Decision | Outcome |
+| --- | --- |
+| Platforms | Android + iOS from day one, one codebase: Kotlin Multiplatform + Compose Multiplatform |
+| Module layout | `core/` (pure Kotlin), `shared/` (Compose UI), `androidApp/`, `iosApp/`, `spec/` — forced by AGP 9 |
+| Category catalogue | 30 templates + `other` fallback, as data (`spec/category-templates.v1.json`), shippable over the air |
+| Value bands | Placeholders only (`valueBandSource: placeholder-estimate-2026-12`); must be sourced before users see them |
+| Catalogue validation | `spec/validate_catalog.py` (commit gate) + `CatalogValidator` in `core` (on-device), same rules |
+| Toolchain pins | Kotlin 2.5.0, Gradle 9.8.1, AGP 9.4.1, Compose Multiplatform 1.13.0, compileSdk 37.2, targetSdk 36 |
+| iOS targets | `iosArm64` + `iosSimulatorArm64` only (CMP 1.13 has no `iosX64`, so no Intel-Mac simulator) |
+| CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APK. iOS added later on a macOS runner |
+
+## Still open (roadmap §12)
+
+1. Business model: one-time Pro + backup subscription, or something else?
+2. Cloud-assist recognition on or off by default?
+3. Household sharing in v1? (Recommendation: no.)
+4. Track purchase price and replacement value, or replacement only? (Assumed both.)
+5. Document vault in v1? (Assumed out of scope.)
+6. Personal tool or store product?
+7. App name, and who the first real user is. (Needed before Phase 0: the 50 test photos should be shot in that person's home.)
+
+(The old §12 question about Kotlin Multiplatform vs Android-first is answered: one codebase. ROADMAP §12 still lists it.)
+
+## Build state
+
+| Check | Result |
+| --- | --- |
+| `:core:jvmTest` | 11 tests, 0 failures (8 Dec, first workspace) |
+| `:core:catalogCheck` | Passes: 31 templates, 0 errors, 3 expected synonym warnings |
+| `python3 spec/validate_catalog.py` | Passes |
+| Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
+| `:androidApp:assembleDebug` | Passes: 12 MB debug APK against API 37.2 |
+| Gradle wrapper | **Written, not yet run.** `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
+| CI (`.github/workflows/ci.yml`) | **Written, never run.** YAML parses; no job has executed on a runner |
+| Running the app | Never launched (no emulator or device was available) |
+| iOS | Never built (needs macOS + Xcode) |
+
+Note on file names in this project: docs written by Claude without a folder land under `claude/`, so the new files appear as `claude/gradlew`, `claude/gradlew.bat`, `claude/gradle__wrapper__gradle-wrapper.properties` and `claude/.github__workflows__ci.yml`. Their repo paths are `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` and `.github/workflows/ci.yml`.
+
+## What happened, in order
+
+1. Roadmap written (product, journeys, two-tier recognition engine, data model, phases, risks, business model).
+2. The 30 category templates written as a concrete data spec (Appendix B).
+3. Appendix B documented `labelPhotoPrompt`, `notes` and `hideFields`; value bands marked as placeholders; validator saved as `spec/validate_catalog.py`.
+4. Owner asked to build for Android and iOS now. Project scaffolded as KMP + Compose; core compiled and run against the real catalogue. Two bugs fixed: multi-word synonym matching ("gold watch"), and malformed `showIf` now fails hard.
+5. Real Gradle build: the single-module layout failed under AGP 9, so it was restructured into four modules. `catalogCheck` path bug fixed. Roadmap §6–§8 rewritten for the one-codebase plan (20 weeks to both stores).
+6. Leftovers fixed: `.gitignore` asset path, README wording; dependency versions resolved against Google and Maven Central.
+7. Android SDK installed without sudo; `assembleDebug` succeeded after removing `iosX64` and bumping compileSdk to 37.2.
+8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
+
+## Suggested next steps, in order
+
+1. Commit the wrapper (including the jar) and the CI workflow to a GitHub repo and push; fix whatever the first CI run turns up. The Android job is the most likely to need a tweak (AGP fetching platform 37.2 on the runner).
+2. Boot the APK on an emulator or phone to prove it starts. In the same week, build the iOS side on a Mac (`cd iosApp && xcodegen generate`).
+3. Phase 0 recognition spike (50 real items, ≥80% right category) before further Phase 1 feature work. Needs decision 7.
+4. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
+
+Smaller items:
+
+- Remove the answered KMP question from ROADMAP §12.
+- Revisit targetSdk 36 vs compileSdk 37.2 before Play submission.
+- Migrate the deprecated `compose.*` dependency accessors to explicit coordinates on the next Compose bump.
+- Add a macOS CI job once iOS has built once by hand.

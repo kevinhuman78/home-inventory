@@ -1,0 +1,49 @@
+# XcodeGen spec — generates iosApp.xcodeproj so no .pbxproj is committed.
+#
+#   brew install xcodegen
+#   cd iosApp && xcodegen generate && open iosApp.xcodeproj
+#
+# NOTE: this file has not been used to generate or build an Xcode project in this
+# environment (no macOS). Treat the framework path and build phase as the
+# starting point, not as verified output.
+name: iosApp
+options:
+  bundleIdPrefix: app.homeinv
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+
+    sources:
+      - path: iosApp
+      # The catalogue lives once, in spec/, and is bundled here as a resource.
+      - path: ../spec/category-templates.v1.json
+        buildPhase: resources
+
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: Home Inventory
+        UILaunchScreen: {}
+        NSCameraUsageDescription: >-
+          Home Inventory uses the camera to photograph the items in your rooms so
+          they can be listed and valued.
+
+    preBuildScripts:
+      - name: Compile shared Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.homeinv
+        SWIFT_VERSION: "5.0"
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared

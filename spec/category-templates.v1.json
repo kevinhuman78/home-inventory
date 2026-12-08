@@ -1,0 +1,557 @@
+{
+  "schemaVersion": "1.0.0",
+  "contentVersion": "2026.12.1",
+  "currency": "USD",
+  "valueBandSource": "placeholder-estimate-2026-12",
+  "conditionFactors": {
+    "new": 1.15,
+    "good": 1.0,
+    "fair": 0.8,
+    "poor": 0.55
+  },
+  "fallbackKey": "other",
+  "profileExtends": {
+    "base": [],
+    "furniture": ["base"],
+    "appliance": ["base"],
+    "electronics": ["base"],
+    "valuable": ["base"]
+  },
+  "profiles": {
+    "base": [
+      { "key": "description", "label": "Description", "type": "longtext", "order": 10, "prefill": "model", "maxLength": 600 },
+      { "key": "purchase_date", "label": "Purchase date", "type": "date", "order": 20, "prefill": "ocr" },
+      { "key": "purchase_price", "label": "Purchase price", "type": "money", "order": 30, "prefill": "ocr" },
+      { "key": "replacement_value", "label": "Replacement value", "type": "money", "order": 40, "required": true, "prefill": "estimate", "export": true },
+      { "key": "condition", "label": "Condition", "type": "choice", "choices": ["new", "good", "fair", "poor"], "default": "good", "order": 50, "prefill": "model" },
+      { "key": "quantity", "label": "Quantity", "type": "int", "default": 1, "min": 1, "order": 60 }
+    ],
+    "furniture": [
+      { "key": "brand", "label": "Brand", "type": "text", "order": 100, "prefill": "model", "export": true },
+      { "key": "material", "label": "Material", "type": "choice", "choices": ["wood", "metal", "leather", "fabric", "glass", "composite", "wicker", "other"], "order": 110, "prefill": "model" },
+      { "key": "colour", "label": "Colour", "type": "text", "order": 120, "prefill": "model" },
+      { "key": "width", "label": "Width", "type": "size", "unit": "in", "order": 130 },
+      { "key": "length", "label": "Length", "type": "size", "unit": "in", "order": 140 },
+      { "key": "height", "label": "Height", "type": "size", "unit": "in", "order": 150 }
+    ],
+    "appliance": [
+      { "key": "brand", "label": "Brand", "type": "text", "order": 100, "required": true, "prefill": "model", "export": true },
+      { "key": "model_number", "label": "Model number", "type": "text", "order": 110, "prefill": "ocr", "export": true },
+      { "key": "serial_number", "label": "Serial number", "type": "serial", "order": 120, "prefill": "ocr", "export": true },
+      { "key": "colour", "label": "Finish / colour", "type": "text", "order": 130, "prefill": "model" },
+      { "key": "power_watts", "label": "Power rating", "type": "int", "unit": "W", "order": 140, "prefill": "model" },
+      { "key": "installation", "label": "Installation", "type": "choice", "choices": ["freestanding", "built_in", "hardwired"], "default": "freestanding", "order": 150 },
+      { "key": "came_with_home", "label": "Came with the home", "type": "bool", "default": false, "order": 160, "help": "Excluded from claim totals if checked" }
+    ],
+    "electronics": [
+      { "key": "brand", "label": "Brand", "type": "text", "order": 100, "required": true, "prefill": "model", "export": true },
+      { "key": "model_number", "label": "Model number", "type": "text", "order": 110, "prefill": "ocr", "export": true },
+      { "key": "serial_number", "label": "Serial number", "type": "serial", "order": 120, "prefill": "ocr", "export": true },
+      { "key": "colour", "label": "Colour", "type": "text", "order": 130, "prefill": "model" },
+      { "key": "accessories", "label": "Included accessories", "type": "text", "order": 300, "help": "Remotes, cables, cases, chargers" }
+    ],
+    "valuable": [
+      { "key": "brand", "label": "Maker / brand", "type": "text", "order": 100, "prefill": "model", "export": true },
+      { "key": "appraised_value", "label": "Appraised value", "type": "money", "order": 170, "export": true },
+      { "key": "appraisal_date", "label": "Appraisal date", "type": "date", "order": 180 },
+      { "key": "certificate_ref", "label": "Certificate / appraisal reference", "type": "text", "order": 190, "prefill": "ocr", "export": true },
+      { "key": "insured", "label": "Separately insured", "type": "bool", "default": false, "order": 200 }
+    ]
+  },
+  "templates": [
+    {
+      "key": "sofa",
+      "displayName": "Sofa",
+      "group": "furniture",
+      "labelPriority": 80,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 300, "median": 900, "high": 3000 },
+      "labelSynonyms": ["couch", "sofa", "settee", "loveseat", "sectional"],
+      "fields": [
+        { "key": "seats", "label": "Seats", "type": "int", "default": 3, "min": 1, "max": 12, "order": 210 },
+        { "key": "sleeper", "label": "Sleeper / sofa bed", "type": "bool", "default": false, "order": 220 },
+        { "key": "modular", "label": "Modular / sectional", "type": "bool", "default": false, "order": 230 }
+      ]
+    },
+    {
+      "key": "armchair",
+      "displayName": "Armchair",
+      "group": "furniture",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 150, "median": 450, "high": 1600 },
+      "labelSynonyms": ["armchair", "recliner", "easy chair", "lounge chair", "chair"],
+      "fields": [
+        { "key": "seats", "label": "Seats", "type": "int", "default": 1, "min": 1, "max": 4, "order": 210 },
+        { "key": "recliner", "label": "Recliner", "type": "bool", "default": false, "order": 220 }
+      ]
+    },
+    {
+      "key": "mattress",
+      "displayName": "Mattress",
+      "group": "furniture",
+      "labelPriority": 65,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The law tag on the end of the mattress",
+      "extends": ["furniture"],
+      "valueBand": { "low": 250, "median": 800, "high": 3000 },
+      "labelSynonyms": ["mattress", "box spring", "bed"],
+      "notes": "The law tag carries manufacturer, model and date of manufacture — the best model evidence available for a mattress.",
+      "fields": [
+        { "key": "mattress_size", "label": "Size", "type": "choice", "choices": ["twin", "twin_xl", "full", "queen", "king", "cal_king"], "required": true, "order": 210 },
+        { "key": "mattress_type", "label": "Construction", "type": "choice", "choices": ["innerspring", "memory_foam", "hybrid", "latex"], "order": 220 },
+        { "key": "thickness", "label": "Thickness", "type": "size", "unit": "in", "order": 230 },
+        { "key": "law_tag_number", "label": "Law tag number", "type": "text", "order": 240, "prefill": "ocr", "export": true }
+      ]
+    },
+    {
+      "key": "bed_frame",
+      "displayName": "Bed frame",
+      "group": "furniture",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 200, "median": 600, "high": 2500 },
+      "labelSynonyms": ["bed frame", "bedstead", "headboard", "bunk bed", "bed"],
+      "fields": [
+        { "key": "bed_size", "label": "Size", "type": "choice", "choices": ["twin", "full", "queen", "king", "cal_king"], "required": true, "order": 210 },
+        { "key": "headboard_included", "label": "Headboard included", "type": "bool", "default": true, "order": 220 }
+      ]
+    },
+    {
+      "key": "dresser",
+      "displayName": "Dresser",
+      "group": "furniture",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 150, "median": 450, "high": 1500 },
+      "labelSynonyms": ["dresser", "chest of drawers", "sideboard", "vanity", "drawers"],
+      "fields": [
+        { "key": "drawers", "label": "Drawers", "type": "int", "min": 0, "max": 20, "order": 210 },
+        { "key": "dresser_type", "label": "Type", "type": "choice", "choices": ["dresser", "chest", "sideboard", "vanity"], "order": 220 }
+      ]
+    },
+    {
+      "key": "dining_table",
+      "displayName": "Table",
+      "group": "furniture",
+      "labelPriority": 75,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 200, "median": 700, "high": 3000 },
+      "labelSynonyms": ["dining table", "kitchen table", "table", "coffee table", "console table"],
+      "notes": "Also covers coffee, console and side tables via table_type.",
+      "fields": [
+        { "key": "table_type", "label": "Type", "type": "choice", "choices": ["dining", "coffee", "console", "side"], "default": "dining", "required": true, "order": 210 },
+        { "key": "seating_capacity", "label": "Seats", "type": "int", "min": 0, "max": 20, "order": 220 },
+        { "key": "extendable", "label": "Extendable", "type": "bool", "default": false, "order": 230 }
+      ]
+    },
+    {
+      "key": "dining_chair",
+      "displayName": "Chair",
+      "group": "furniture",
+      "labelPriority": 60,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 40, "median": 120, "high": 400 },
+      "labelSynonyms": ["dining chair", "chair", "stool", "bench"],
+      "fields": [
+        { "key": "chair_type", "label": "Type", "type": "choice", "choices": ["dining", "stool", "bench"], "default": "dining", "order": 210 },
+        { "key": "upholstered", "label": "Upholstered", "type": "bool", "default": false, "order": 220 }
+      ]
+    },
+    {
+      "key": "desk",
+      "displayName": "Desk",
+      "group": "furniture",
+      "labelPriority": 75,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 100, "median": 350, "high": 1500 },
+      "labelSynonyms": ["desk", "computer desk", "writing desk", "workstation"],
+      "fields": [
+        { "key": "desk_type", "label": "Type", "type": "choice", "choices": ["computer", "writing", "standing", "corner"], "order": 210 },
+        { "key": "has_hutch", "label": "Has hutch / shelving", "type": "bool", "default": false, "order": 220 }
+      ]
+    },
+    {
+      "key": "bookshelf",
+      "displayName": "Bookshelf",
+      "group": "furniture",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 60, "median": 220, "high": 900 },
+      "labelSynonyms": ["bookshelf", "bookcase", "shelving", "shelf unit", "cabinet"],
+      "fields": [
+        { "key": "shelves", "label": "Shelves", "type": "int", "min": 1, "max": 20, "order": 210 },
+        { "key": "shelf_type", "label": "Type", "type": "choice", "choices": ["bookcase", "cabinet", "cube_unit", "wall_mounted"], "order": 220 }
+      ]
+    },
+    {
+      "key": "rug",
+      "displayName": "Rug",
+      "group": "furniture",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["furniture"],
+      "valueBand": { "low": 80, "median": 350, "high": 2500 },
+      "labelSynonyms": ["rug", "carpet", "area rug", "mat", "floor covering"],
+      "fields": [
+        { "key": "rug_size", "label": "Size", "type": "choice", "choices": ["2x3", "3x5", "5x8", "8x10", "9x12", "runner", "custom"], "order": 210 },
+        { "key": "pile_material", "label": "Pile material", "type": "choice", "choices": ["wool", "synthetic", "cotton", "jute", "silk"], "order": 220 },
+        { "key": "handmade", "label": "Handmade", "type": "bool", "default": false, "order": 230 }
+      ]
+    },
+
+    {
+      "key": "refrigerator",
+      "displayName": "Refrigerator",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The rating plate inside the fridge or behind the door",
+      "extends": ["appliance"],
+      "valueBand": { "low": 700, "median": 1800, "high": 6000 },
+      "labelSynonyms": ["refrigerator", "fridge", "freezer", "icebox"],
+      "fields": [
+        { "key": "fridge_type", "label": "Type", "type": "choice", "choices": ["top_freezer", "bottom_freezer", "side_by_side", "french_door", "upright_freezer", "chest_freezer"], "required": true, "order": 210 },
+        { "key": "capacity", "label": "Capacity", "type": "size", "unit": "cu_ft", "order": 220 },
+        { "key": "water_dispenser", "label": "Water / ice dispenser", "type": "bool", "default": false, "order": 230 }
+      ]
+    },
+    {
+      "key": "oven_range",
+      "displayName": "Oven / range",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The rating plate inside the oven door or behind the drawer",
+      "extends": ["appliance"],
+      "valueBand": { "low": 500, "median": 1200, "high": 5000 },
+      "labelSynonyms": ["oven", "stove", "range", "cooker", "cooktop", "hob"],
+      "fields": [
+        { "key": "fuel", "label": "Fuel", "type": "choice", "choices": ["gas", "electric", "induction", "dual_fuel"], "required": true, "order": 210 },
+        { "key": "burners", "label": "Burners / elements", "type": "int", "min": 1, "max": 8, "order": 220 },
+        { "key": "oven_capacity", "label": "Oven capacity", "type": "size", "unit": "cu_ft", "order": 230 }
+      ]
+    },
+    {
+      "key": "microwave",
+      "displayName": "Microwave",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the back",
+      "extends": ["appliance"],
+      "valueBand": { "low": 70, "median": 200, "high": 700 },
+      "labelSynonyms": ["microwave", "microwave oven"],
+      "fields": [
+        { "key": "microwave_type", "label": "Type", "type": "choice", "choices": ["countertop", "over_range", "built_in"], "order": 210 },
+        { "key": "wattage", "label": "Wattage", "type": "int", "unit": "W", "min": 100, "max": 3000, "order": 220 }
+      ]
+    },
+    {
+      "key": "dishwasher",
+      "displayName": "Dishwasher",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The rating plate on the door edge",
+      "extends": ["appliance"],
+      "valueBand": { "low": 500, "median": 900, "high": 2200 },
+      "labelSynonyms": ["dishwasher", "dish washer"],
+      "fields": [
+        { "key": "dishwasher_type", "label": "Type", "type": "choice", "choices": ["built_in", "portable", "drawer"], "order": 210 },
+        { "key": "place_settings", "label": "Place settings", "type": "int", "min": 1, "max": 20, "order": 220 }
+      ]
+    },
+    {
+      "key": "washer",
+      "displayName": "Washing machine",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The rating plate on the door frame or back panel",
+      "extends": ["appliance"],
+      "valueBand": { "low": 500, "median": 950, "high": 2500 },
+      "labelSynonyms": ["washing machine", "washer", "laundry machine"],
+      "fields": [
+        { "key": "washer_type", "label": "Type", "type": "choice", "choices": ["front_load", "top_load", "stacked"], "order": 210 },
+        { "key": "capacity", "label": "Capacity", "type": "size", "unit": "cu_ft", "order": 220 }
+      ]
+    },
+    {
+      "key": "dryer",
+      "displayName": "Dryer",
+      "group": "appliance",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The rating plate on the door frame or back panel",
+      "extends": ["appliance"],
+      "valueBand": { "low": 450, "median": 900, "high": 2200 },
+      "labelSynonyms": ["dryer", "clothes dryer", "tumble dryer"],
+      "fields": [
+        { "key": "dryer_type", "label": "Type", "type": "choice", "choices": ["electric", "gas", "heat_pump"], "order": 210 },
+        { "key": "capacity", "label": "Capacity", "type": "size", "unit": "cu_ft", "order": 220 }
+      ]
+    },
+    {
+      "key": "coffee_machine",
+      "displayName": "Coffee machine",
+      "group": "appliance",
+      "labelPriority": 70,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker underneath or on the back",
+      "extends": ["appliance"],
+      "valueBand": { "low": 60, "median": 300, "high": 2000 },
+      "labelSynonyms": ["coffee maker", "coffee machine", "espresso machine", "pod machine"],
+      "fields": [
+        { "key": "coffee_type", "label": "Type", "type": "choice", "choices": ["drip", "espresso", "pod", "single_serve", "grinder"], "order": 210 }
+      ]
+    },
+    {
+      "key": "vacuum",
+      "displayName": "Vacuum",
+      "group": "appliance",
+      "labelPriority": 65,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the base or under the battery",
+      "extends": ["appliance"],
+      "hideFields": ["installation"],
+      "valueBand": { "low": 80, "median": 300, "high": 900 },
+      "labelSynonyms": ["vacuum cleaner", "vacuum", "hoover", "robot vacuum"],
+      "fields": [
+        { "key": "vacuum_type", "label": "Type", "type": "choice", "choices": ["upright", "canister", "stick", "robot", "handheld"], "order": 210 },
+        { "key": "cordless", "label": "Cordless", "type": "bool", "default": false, "order": 220 }
+      ]
+    },
+
+    {
+      "key": "tv",
+      "displayName": "Television",
+      "group": "electronics",
+      "labelPriority": 90,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the back panel",
+      "extends": ["electronics"],
+      "valueBand": { "low": 180, "median": 500, "high": 1800 },
+      "labelSynonyms": ["television", "tv", "flat screen", "smart tv", "oled", "led tv", "display device"],
+      "fields": [
+        { "key": "screen_size", "label": "Screen size", "type": "size", "unit": "in", "required": true, "prefill": "model", "order": 210 },
+        { "key": "display_type", "label": "Panel", "type": "choice", "choices": ["oled", "qled", "led", "lcd", "plasma"], "prefill": "model", "order": 220 },
+        { "key": "resolution", "label": "Resolution", "type": "choice", "choices": ["720p", "1080p", "4k", "8k"], "prefill": "model", "order": 230 },
+        { "key": "refresh_rate", "label": "Refresh rate", "type": "int", "unit": "Hz", "min": 24, "max": 480, "order": 240 },
+        { "key": "smart_tv", "label": "Smart TV", "type": "bool", "default": true, "order": 250 },
+        { "key": "mount_included", "label": "Wall mount included", "type": "bool", "default": false, "order": 260 }
+      ]
+    },
+    {
+      "key": "laptop",
+      "displayName": "Laptop",
+      "group": "electronics",
+      "labelPriority": 90,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the underside",
+      "extends": ["electronics"],
+      "valueBand": { "low": 400, "median": 1000, "high": 3000 },
+      "labelSynonyms": ["laptop", "notebook computer", "macbook", "computer"],
+      "fields": [
+        { "key": "screen_size", "label": "Screen size", "type": "size", "unit": "in", "order": 210 },
+        { "key": "storage", "label": "Storage", "type": "size", "unit": "GB", "order": 220 },
+        { "key": "ram", "label": "Memory", "type": "size", "unit": "GB", "order": 230 },
+        { "key": "processor", "label": "Processor", "type": "text", "prefill": "model", "order": 240 },
+        { "key": "gpu", "label": "Graphics", "type": "text", "order": 250 }
+      ]
+    },
+    {
+      "key": "desktop_pc",
+      "displayName": "Desktop PC",
+      "group": "electronics",
+      "labelPriority": 85,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the case, usually the rear or base",
+      "extends": ["electronics"],
+      "valueBand": { "low": 500, "median": 1200, "high": 3500 },
+      "labelSynonyms": ["desktop computer", "personal computer", "tower", "computer", "pc"],
+      "fields": [
+        { "key": "form_factor", "label": "Form factor", "type": "choice", "choices": ["desktop", "mini", "tower", "all_in_one"], "order": 210 },
+        { "key": "storage", "label": "Storage", "type": "size", "unit": "GB", "order": 220 },
+        { "key": "ram", "label": "Memory", "type": "size", "unit": "GB", "order": 230 },
+        { "key": "gpu", "label": "Graphics", "type": "text", "order": 240 }
+      ]
+    },
+    {
+      "key": "monitor",
+      "displayName": "Monitor",
+      "group": "electronics",
+      "labelPriority": 85,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the back, near the stand",
+      "extends": ["electronics"],
+      "valueBand": { "low": 120, "median": 300, "high": 1200 },
+      "labelSynonyms": ["monitor", "computer monitor", "display", "screen"],
+      "fields": [
+        { "key": "screen_size", "label": "Screen size", "type": "size", "unit": "in", "required": true, "order": 210 },
+        { "key": "resolution", "label": "Resolution", "type": "choice", "choices": ["1080p", "1440p", "4k"], "prefill": "model", "order": 220 },
+        { "key": "panel", "label": "Panel", "type": "choice", "choices": ["ips", "va", "tn", "oled"], "order": 230 },
+        { "key": "refresh_rate", "label": "Refresh rate", "type": "int", "unit": "Hz", "min": 24, "max": 480, "order": 240 }
+      ]
+    },
+    {
+      "key": "tablet",
+      "displayName": "Tablet",
+      "group": "electronics",
+      "labelPriority": 90,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "Engraved model number on the back, or the box",
+      "extends": ["electronics"],
+      "valueBand": { "low": 200, "median": 500, "high": 1400 },
+      "labelSynonyms": ["tablet", "tablet computer", "ipad", "e-reader"],
+      "fields": [
+        { "key": "screen_size", "label": "Screen size", "type": "size", "unit": "in", "order": 210 },
+        { "key": "storage", "label": "Storage", "type": "size", "unit": "GB", "order": 220 },
+        { "key": "cellular", "label": "Cellular model", "type": "bool", "default": false, "order": 230 },
+        { "key": "stylus_included", "label": "Stylus included", "type": "bool", "default": false, "order": 240 }
+      ]
+    },
+    {
+      "key": "phone",
+      "displayName": "Phone",
+      "group": "electronics",
+      "labelPriority": 95,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The box label — IMEI is usually easier to photograph than the phone",
+      "extends": ["electronics"],
+      "valueBand": { "low": 250, "median": 800, "high": 1500 },
+      "labelSynonyms": ["smartphone", "mobile phone", "cell phone", "telephone"],
+      "fields": [
+        { "key": "storage", "label": "Storage", "type": "size", "unit": "GB", "order": 210 },
+        { "key": "imei", "label": "IMEI", "type": "text", "prefill": "ocr", "export": true, "order": 220 },
+        { "key": "carrier", "label": "Carrier", "type": "text", "order": 230 }
+      ]
+    },
+    {
+      "key": "camera",
+      "displayName": "Camera",
+      "group": "electronics",
+      "labelPriority": 85,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The plate on the base of the body",
+      "extends": ["electronics", "valuable"],
+      "valueBand": { "low": 300, "median": 1200, "high": 5000 },
+      "labelSynonyms": ["camera", "digital camera", "dslr", "mirrorless camera", "camcorder"],
+      "fields": [
+        { "key": "camera_type", "label": "Type", "type": "choice", "choices": ["dslr", "mirrorless", "point_and_shoot", "action", "camcorder"], "order": 210 },
+        { "key": "lens_included", "label": "Lens(es) included", "type": "text", "order": 220 },
+        { "key": "shutter_count", "label": "Shutter count", "type": "int", "min": 0, "order": 230 }
+      ]
+    },
+    {
+      "key": "games_console",
+      "displayName": "Games console",
+      "group": "electronics",
+      "labelPriority": 85,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the base, or the box",
+      "extends": ["electronics"],
+      "valueBand": { "low": 200, "median": 450, "high": 700 },
+      "labelSynonyms": ["game console", "video game console", "playstation", "xbox", "nintendo switch"],
+      "fields": [
+        { "key": "console_generation", "label": "Generation / edition", "type": "text", "prefill": "model", "order": 210 },
+        { "key": "storage", "label": "Storage", "type": "size", "unit": "GB", "order": 220 },
+        { "key": "controllers", "label": "Controllers", "type": "int", "default": 1, "min": 0, "max": 8, "order": 230 }
+      ]
+    },
+    {
+      "key": "printer",
+      "displayName": "Printer",
+      "group": "electronics",
+      "labelPriority": 75,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the back or under the paper tray",
+      "extends": ["electronics"],
+      "valueBand": { "low": 80, "median": 250, "high": 900 },
+      "labelSynonyms": ["printer", "inkjet printer", "laser printer", "scanner"],
+      "fields": [
+        { "key": "printer_type", "label": "Type", "type": "choice", "choices": ["inkjet", "laser", "all_in_one", "photo"], "order": 210 },
+        { "key": "colour_capable", "label": "Colour printing", "type": "bool", "default": true, "order": 220 }
+      ]
+    },
+    {
+      "key": "power_tool",
+      "displayName": "Power tool",
+      "group": "electronics",
+      "labelPriority": 70,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the body, or the battery",
+      "extends": ["electronics"],
+      "hideFields": ["accessories"],
+      "valueBand": { "low": 80, "median": 250, "high": 800 },
+      "labelSynonyms": ["drill", "power drill", "saw", "sander", "grinder", "power tool"],
+      "notes": "Filed in the electronics group because that picker section is labelled 'Electronics & tools'. Inherits the electronics field set for brand, model and serial, and deliberately not the appliance set, whose installation and came_with_home fields make no sense for a drill.",
+      "fields": [
+        { "key": "tool_type", "label": "Tool type", "type": "choice", "choices": ["drill", "saw", "sander", "grinder", "multi_tool", "other"], "required": true, "order": 210 },
+        { "key": "voltage", "label": "Voltage", "type": "int", "unit": "V", "min": 3, "max": 240, "order": 220 },
+        { "key": "battery_included", "label": "Battery included", "type": "bool", "default": true, "order": 230 },
+        { "key": "case_included", "label": "Case included", "type": "bool", "default": true, "order": 240 }
+      ]
+    },
+
+    {
+      "key": "bicycle",
+      "displayName": "Bicycle",
+      "group": "valuable",
+      "labelPriority": 70,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The frame number, usually stamped under the bottom bracket",
+      "extends": ["valuable"],
+      "valueBand": { "low": 200, "median": 700, "high": 5000 },
+      "labelSynonyms": ["bicycle", "bike", "mountain bike", "road bike", "e-bike"],
+      "fields": [
+        { "key": "bike_type", "label": "Type", "type": "choice", "choices": ["road", "mountain", "hybrid", "e_bike", "kids", "cruiser"], "order": 210 },
+        { "key": "frame_size", "label": "Frame size", "type": "size", "unit": "in", "order": 220 },
+        { "key": "frame_number", "label": "Frame number", "type": "serial", "prefill": "ocr", "export": true, "order": 230 },
+        { "key": "lock_included", "label": "Lock included", "type": "bool", "default": false, "order": 240 }
+      ]
+    },
+    {
+      "key": "jewellery",
+      "displayName": "Jewellery and watches",
+      "group": "valuable",
+      "labelPriority": 70,
+      "asksForLabelPhoto": false,
+      "extends": ["valuable"],
+      "valueBand": { "low": 100, "median": 800, "high": 8000 },
+      "labelSynonyms": ["jewellery", "jewelry", "ring", "necklace", "bracelet", "earrings", "watch", "wristwatch"],
+      "notes": "One template for jewellery and watches; the watch-only fields are gated on kind. Photograph the hallmark, certificate or watch box instead of a product label.",
+      "fields": [
+        { "key": "kind", "label": "Kind", "type": "choice", "choices": ["ring", "necklace", "bracelet", "earrings", "watch", "brooch"], "required": true, "order": 210 },
+        { "key": "metal", "label": "Metal", "type": "choice", "choices": ["gold", "white_gold", "rose_gold", "platinum", "silver", "steel", "other"], "order": 220 },
+        { "key": "stone", "label": "Principal stone", "type": "choice", "choices": ["none", "diamond", "sapphire", "ruby", "emerald", "other"], "order": 230 },
+        { "key": "carat_weight", "label": "Carat weight", "type": "decimal", "unit": "ct", "scale": 2, "min": 0, "showIf": "stone != none", "order": 240 },
+        { "key": "watch_movement", "label": "Movement", "type": "choice", "choices": ["quartz", "automatic", "manual"], "showIf": "kind == watch", "order": 250 },
+        { "key": "watch_water_resistance", "label": "Water resistance", "type": "int", "unit": "m", "min": 0, "showIf": "kind == watch", "order": 260 }
+      ]
+    },
+
+    {
+      "key": "other",
+      "displayName": "Something else",
+      "group": "other",
+      "labelPriority": 0,
+      "asksForLabelPhoto": false,
+      "extends": ["base"],
+      "valueBand": { "low": 0, "median": 50, "high": 500 },
+      "labelSynonyms": [],
+      "notes": "Never matched by a label; only ever chosen by the user. Must always resolve.",
+      "fields": [
+        { "key": "category_hint", "label": "What is it?", "type": "text", "order": 210, "help": "Used to find a better category for you later" }
+      ]
+    }
+  ]
+}
