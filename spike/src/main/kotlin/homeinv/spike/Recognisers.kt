@@ -79,8 +79,10 @@ fun categoryFromLabels(matcher: LabelMatcher, labels: List<Pair<String, Float>>)
 fun jpegForCloud(context: Context, uri: Uri, maxPixels: Int = 1_000_000): ByteArray {
     val resolver = context.contentResolver
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        ?: throw IOException("cannot open photo")
+    // With inJustDecodeBounds, decodeStream always returns null and only fills
+    // `bounds`, so check that the stream opened, not the return value.
+    val opened = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); true } ?: false
+    if (!opened || bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("cannot read photo size")
     var sample = 1
     while ((bounds.outWidth / (sample * 2)).toLong() * (bounds.outHeight / (sample * 2)) >= maxPixels) {
         sample *= 2

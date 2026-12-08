@@ -18,8 +18,21 @@ android {
         applicationId = "app.homeinv.spike"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.0.1-phase0"
+        versionCode = 2
+        versionName = "0.0.2-phase0"
+    }
+
+    // A fixed debug key committed with the spike, so each new test build
+    // installs over the last one and keeps the phone's log and photos. CI
+    // runners otherwise make a fresh debug key every run, which forces an
+    // uninstall. Test-only key for a throwaway app; never used for a release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("phase0-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildFeatures { compose = true }
