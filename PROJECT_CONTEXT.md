@@ -81,6 +81,7 @@ Note on file names in this project: docs written by Claude without a folder land
 16. Serial-plate follow-up: 5 sticker photos with v0.0.3. OCR and Claude each read 4/5 exactly; added to `docs/phase0-decision.md`.
 17. Owner approved the Phase 0 decisions and asked for a Musical instrument category; `audio_equipment` and `musical_instrument` added to the catalogue (content 2026.12.2, validator passes). Laptop serial confirmed: UN431SIP23412011FE0700.
 18. Phase 0 closed. The two refrigerator photos the cloud missed were not reviewed (Android hides the app's folder on the phone). `spike/` removed with its debug key, ML Kit versions and CI steps; ML Kit comes back in Phase 3 behind `OnDeviceRecogniser`.
+19. ROADMAP revised for Phase 0 and added to the repo: title BeforeTheLoss; §4 rewritten (cloud model decides the category, ML Kit reads text and keeps capture offline, OCR-vs-cloud serial cross-check, measured cost); §6 stack rows; §7 Phase 0 marked done and Phase 3 re-scoped (new exit criterion: ≥ 80% categories right; serial plates measured on ≥ 20); §9 risks 1, 5, 8 updated and risk 10 (cloud provider dependency) added; §10 note on cloud recognition in the free tier; §12 split into Decided / Still open; Appendix B for 32 categories.
 
 ## Suggested next steps, in order
 
@@ -94,4 +95,3 @@ Smaller items:
 - Revisit targetSdk 36 vs compileSdk 37.2 before Play submission.
 - Migrate the deprecated `compose.*` dependency accessors to explicit coordinates on the next Compose bump.
 - Add a macOS CI job once iOS has built once by hand.
-19. ROADMAP revised for Phase 0 and added to the repo: title BeforeTheLoss; §4 rewritten (cloud model decides the category, ML Kit reads text and keeps capture offline, OCR-vs-cloud serial cross-check, measured cost); §6 stack rows; §7 Phase 0 marked done and Phase 3 re-scoped (new exit criterion: ≥ 80% categories right; serial plates measured on ≥ 20); §9 risks 1, 5, 8 updated and risk 10 (cloud provider dependency) added; §10 note on cloud recognition in the free tier; §12 split into Decided / Still open; Appendix B for 32 categories.
