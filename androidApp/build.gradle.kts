@@ -16,8 +16,8 @@ android {
         applicationId = "app.homeinv"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     // A fixed, committed debug key so every test build installs over the last

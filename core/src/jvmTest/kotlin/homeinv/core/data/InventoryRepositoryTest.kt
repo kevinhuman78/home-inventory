@@ -50,6 +50,16 @@ class InventoryRepositoryTest {
     }
 
     @Test
+    fun `adding a room name that is taken numbers it`() {
+        val repo = freshRepository()
+        assertEquals("Bedroom", repo.addRoom("Bedroom").name)
+        assertEquals("Bedroom 2", repo.addRoom("Bedroom").name)
+        assertEquals("Bedroom 3", repo.addRoom("bedroom ").name)
+        assertEquals("Kitchen", repo.addRoom("Kitchen").name)
+        assertEquals(listOf("Bedroom", "Bedroom 2", "Bedroom 3", "Kitchen"), repo.rooms().map { it.name })
+    }
+
+    @Test
     fun `items keep every value with its source`() {
         val repo = freshRepository()
         val room = repo.addRoom("Living Room")

@@ -125,7 +125,9 @@ private fun RoomsScreen(state: InventoryState) {
 @Composable
 private fun AddRoomDialog(existing: List<String>, onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
-    val presets = Room.PRESETS.filterNot { preset -> existing.any { it.equals(preset, ignoreCase = true) } }
+    // Every preset stays available: a second "Bedroom" becomes "Bedroom 2".
+    val presets = Room.PRESETS.map { Room.nextAvailableName(it, existing) }
+    val typedName = Room.nextAvailableName(name, existing)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("New room") },
@@ -135,6 +137,7 @@ private fun AddRoomDialog(existing: List<String>, onAdd: (String) -> Unit, onDis
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Room name") },
+                    supportingText = { if (name.isNotBlank() && typedName != name.trim()) Text("Will be added as \"$typedName\"") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )

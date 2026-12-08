@@ -36,9 +36,10 @@ class InventoryRepository(
 
     fun room(id: String): Room? = q.roomById(id).executeAsOneOrNull()?.takeIf { it.deleted_at == null }?.toRoom()
 
+    /** Adds a room; a name already in use gets the next number ("Bedroom 2"). */
     fun addRoom(name: String, icon: String? = null): Room {
-        val clean = name.trim()
-        require(clean.isNotEmpty()) { "a room needs a name" }
+        require(name.isNotBlank()) { "a room needs a name" }
+        val clean = Room.nextAvailableName(name, rooms(includeArchived = true).map { it.name })
         val time = now()
         val id = newId()
         val order = q.maxRoomSortOrder().executeAsOne() + 1

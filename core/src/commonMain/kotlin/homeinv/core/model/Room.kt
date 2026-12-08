@@ -18,5 +18,19 @@ data class Room(
             "Living Room", "Bedroom", "Kitchen", "Bathroom",
             "Home Office", "Garage", "Storage", "Other",
         )
+
+        /**
+         * Homes have several bedrooms and bathrooms, so a name that is already
+         * taken gets the next number: "Bedroom", then "Bedroom 2", "Bedroom 3".
+         * Compares case-insensitively and ignores surrounding spaces.
+         */
+        fun nextAvailableName(wanted: String, existing: Collection<String>): String {
+            val base = wanted.trim()
+            val taken = existing.map { it.trim().lowercase() }.toSet()
+            if (base.lowercase() !in taken) return base
+            val numbered = Regex("^" + Regex.escape(base.lowercase()) + " (\\d+)$")
+            val highest = taken.mapNotNull { numbered.find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 1
+            return "$base ${highest + 1}"
+        }
     }
 }
