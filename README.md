@@ -153,7 +153,7 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 | Phase | State |
 |---|---|
 | 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
-| 1 — Foundation | **Android nearly done**: database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage (v0.3.0) passed on the owner's phone. iOS never built |
+| 1 — Foundation | **Android done**: database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage (v0.3.0) passed on the owner's phone. iOS never built |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |

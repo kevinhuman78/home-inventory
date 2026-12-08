@@ -90,7 +90,7 @@ Note on file names in this project: docs written by Claude without a folder land
 
 ## Suggested next steps, in order
 
-1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
+1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android runs on the owner's Galaxy S22.
 2. Phase 2 — the walk-the-room loop. Android half of Phase 1 is done; Phase 1's exit criterion also needs the iOS simulator, which needs a Mac.
 
 Smaller items:
