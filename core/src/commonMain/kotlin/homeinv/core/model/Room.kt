@@ -25,9 +25,11 @@ data class Room(
          * Compares case-insensitively and ignores surrounding spaces.
          */
         fun nextAvailableName(wanted: String, existing: Collection<String>): String {
-            val base = wanted.trim()
+            val typed = wanted.trim()
             val taken = existing.map { it.trim().lowercase() }.toSet()
-            if (base.lowercase() !in taken) return base
+            if (typed.lowercase() !in taken) return typed
+            // Reuse the existing room's spelling, so "bedroom" next to "Bedroom" gives "Bedroom 2".
+            val base = existing.first { it.trim().equals(typed, ignoreCase = true) }.trim()
             val numbered = Regex("^" + Regex.escape(base.lowercase()) + " (\\d+)$")
             val highest = taken.mapNotNull { numbered.find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 1
             return "$base ${highest + 1}"
