@@ -23,7 +23,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | iOS targets | `iosArm64` + `iosSimulatorArm64` only (CMP 1.13 has no `iosX64`, so no Intel-Mac simulator) |
 | First real user | **The owner** (8 Dec 2026). Phase 0's 50 test photos are shot in the owner's own home |
 | App name | **BeforeTheLoss** (owner, 8 Dec 2026). Owner checked the app stores and the web the same day: available, no conflicts found (owner's search; a formal trademark-office search has not been recorded). Shown as the Android launcher label, the iOS display name and the home-screen title. Code identifiers are unchanged: package `homeinv.*`, applicationId / bundle id `app.homeinv`, repo `home-inventory` — the applicationId and bundle id become permanent at the first store upload, so settle them before Phase 5 |
-| CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APK. iOS added later on a macOS runner |
+| CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APKs (app + Phase 0 spike). iOS added later on a macOS runner |
 
 ## Still open (roadmap §12)
 
@@ -49,6 +49,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Gradle wrapper | **Works:** Android Studio on hub1 synced and built through it with Gradle 9.8.1. `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
 | CI (`.github/workflows/ci.yml`) | **Green on first run**, 8 Dec 2026 (run 48049660969, `kevinhuman78/home-inventory`, private): wrapper validation, Python gate, core tests + catalogCheck (31 templates, 0 errors), Android debug APK (AGP fetched platform 37.2 on the runner). Actions then bumped to current majors (checkout v5, setup-java v5, setup-python v6, gradle/actions v5, upload-artifact v5) to clear Node 20 deprecation warnings; second run also green, one warning left for upload-artifact v5 (move to v6) |
 | Running the app | **Launched on an emulator, 8 Dec 2026** — Android Studio on the owner's Windows PC (hub1), "Medium Phone API 37.0" emulator. Gradle 9.8.1 sync succeeded (Studio installed SDK Platform 37.2 itself), debug build + install in ~1.5 min. Rooms screen rendered with the catalogue loaded; opened Living Room, captured two stub items, confirmed one — counts updated correctly. The camera is still a stub |
+| Phase 0 spike (`spike/`) | **Built by CI, not yet run on a phone.** Throwaway app: camera → ML Kit labels + OCR → real `LabelMatcher` → optional Claude call → owner picks the true category → CSV + running scores. APK ~53 MB (bundled ML Kit models), artifact `phase0-spike-apk`. See `spike/README.md` |
 | iOS | Never built (needs macOS + Xcode) |
 
 **Source of truth is now the GitHub repo** `kevinhuman78/home-inventory` (private, branch `main`). The project docs here are a mirror; if they disagree, the repo wins.
@@ -69,11 +70,12 @@ Note on file names in this project: docs written by Claude without a folder land
 10. Pushed to GitHub (`kevinhuman78/home-inventory`, private); the first CI run passed all four jobs.
 11. Owner named the app **BeforeTheLoss**; user-visible name updated on Android, iOS and the home screen. Owner confirmed the name is free on the app stores and the web.
 12. Owner will be the first real user; Phase 0 is unblocked.
+13. Phase 0 spike app written (`spike/` module, `app.homeinv.spike`); CI builds it. Cloud model for the comparison: Claude (`claude-haiku-5-5` by default), key typed in on the owner's phone only.
 
 ## Suggested next steps, in order
 
 1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
-2. Phase 0 recognition spike (50 real items in the owner's home, ≥80% right category) before further Phase 1 feature work. Unblocked; first needs a tier-2 vision provider picked for the one cloud call.
+2. Phase 0: install the spike on the owner's Galaxy S22, photograph 50 items at home, share the CSV, then write the one-page decision (tier-2 provider, cost per 100 items, top-10 categories). Then delete `spike/`.
 3. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
 
 Smaller items:

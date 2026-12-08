@@ -15,6 +15,7 @@ shared/      Compose Multiplatform UI for both platforms + platform glue.
 androidApp/  Android entry point (MainActivity, manifest, assets). Thin.
 iosApp/      SwiftUI host, XcodeGen spec, bundled catalogue. Thin.
 spec/        The category-template catalogue and its two validators.
+spike/       Phase 0 recognition test app — throwaway, see spike/README.md.
 .github/     CI: core tests, catalogue gates, Android debug APK.
 ```
 
