@@ -21,7 +21,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Catalogue validation | `spec/validate_catalog.py` (commit gate) + `CatalogValidator` in `core` (on-device), same rules |
 | Toolchain pins | Kotlin 2.5.0, Gradle 9.8.1, AGP 9.4.1, Compose Multiplatform 1.13.0, compileSdk 37.2, targetSdk 36 |
 | iOS targets | `iosArm64` + `iosSimulatorArm64` only (CMP 1.13 has no `iosX64`, so no Intel-Mac simulator) |
-| App name | **BeforeTheLoss** (owner, 8 Dec 2026). Shown as the Android launcher label, the iOS display name and the home-screen title. Code identifiers are unchanged: package `homeinv.*`, applicationId / bundle id `app.homeinv`, repo `home-inventory` — the applicationId and bundle id become permanent at the first store upload, so settle them before Phase 5 |
+| App name | **BeforeTheLoss** (owner, 8 Dec 2026). Owner checked the app stores and the web the same day: available, no conflicts found (owner's search; a formal trademark-office search has not been recorded). Shown as the Android launcher label, the iOS display name and the home-screen title. Code identifiers are unchanged: package `homeinv.*`, applicationId / bundle id `app.homeinv`, repo `home-inventory` — the applicationId and bundle id become permanent at the first store upload, so settle them before Phase 5 |
 | CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APK. iOS added later on a macOS runner |
 
 ## Still open (roadmap §12)
@@ -67,7 +67,7 @@ Note on file names in this project: docs written by Claude without a folder land
 8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
 9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 10. Pushed to GitHub (`kevinhuman78/home-inventory`, private); the first CI run passed all four jobs.
-11. Owner named the app **BeforeTheLoss**; user-visible name updated on Android, iOS and the home screen.
+11. Owner named the app **BeforeTheLoss**; user-visible name updated on Android, iOS and the home screen. Owner confirmed the name is free on the app stores and the web.
 
 ## Suggested next steps, in order
 
