@@ -2,23 +2,44 @@ package homeinv.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import homeinv.app.App
-import homeinv.app.CatalogueProvider
+import homeinv.app.InventoryState
+import homeinv.core.data.InventoryRepository
+import homeinv.core.db.BeforeTheLossDatabase
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Copied into assets from spec/category-templates.v1.json at build time.
-        val catalogue = assets.open(CATALOGUE_ASSET).bufferedReader().use { it.readText() }
-        CatalogueProvider.install(catalogue)
+        // The database file lives in the app's private storage and survives
+        // force-stops and restarts; it is removed only by uninstalling.
+        val driver = AndroidSqliteDriver(BeforeTheLossDatabase.Schema, applicationContext, DATABASE_FILE)
+        val repository = InventoryRepository(driver)
 
-        setContent { App() }
+        // Copied into assets from spec/category-templates.v1.json at build time.
+        val bundled = assets.open(CATALOGUE_ASSET).bufferedReader().use { it.readText() }
+        val catalog = InventoryState.loadCatalogue(repository, bundled)
+        val state = InventoryState(repository, catalog)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!state.back()) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+
+        setContent { App(state) }
     }
 
     private companion object {
         const val CATALOGUE_ASSET = "category-templates.v1.json"
+        const val DATABASE_FILE = "beforetheloss.db"
     }
 }

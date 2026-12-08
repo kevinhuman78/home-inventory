@@ -138,6 +138,18 @@ class CoreTest {
         assertNull(Item("i", "r", "other", "n").replacementValue())
     }
 
+    @Test
+    fun `typed money is parsed without floating point`() {
+        assertEquals(123456, homeinv.core.model.Money.parse("$1,234.56")?.minorUnits)
+        assertEquals(123450, homeinv.core.model.Money.parse("1234.5")?.minorUnits)
+        assertEquals(1200, homeinv.core.model.Money.parse("12")?.minorUnits)
+        assertEquals(50, homeinv.core.model.Money.parse(".50")?.minorUnits)
+        assertNull(homeinv.core.model.Money.parse("12.345"))
+        assertNull(homeinv.core.model.Money.parse("-5"))
+        assertNull(homeinv.core.model.Money.parse("abc"))
+        assertNull(homeinv.core.model.Money.parse(""))
+    }
+
     private companion object {
         val FIXTURE = """
         {

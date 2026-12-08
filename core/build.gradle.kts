@@ -44,6 +44,13 @@ kotlin {
     }
 }
 
+// Print each test so CI logs show what ran, not just "BUILD SUCCESSFUL".
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+}
+
 /** The on-device database (ROADMAP §5). Schema lives in src/commonMain/sqldelight. */
 sqldelight {
     databases {

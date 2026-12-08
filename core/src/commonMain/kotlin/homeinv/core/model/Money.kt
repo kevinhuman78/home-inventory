@@ -41,5 +41,23 @@ data class Money(
         fun ofMajor(major: Long, currency: String = "USD") = Money(major * 100, currency)
 
         fun ofMajor(major: Double, currency: String = "USD") = Money((major * 100).roundToLong(), currency)
+
+        /**
+         * Parses what a person types into a money field: "1234", "1,234.5",
+         * "$1,234.56". Never goes through a Double. Returns null for anything
+         * else, including more than two decimal places or a negative amount.
+         */
+        fun parse(text: String, currency: String = "USD"): Money? {
+            val cleaned = text.trim().removePrefix("$").replace(",", "").trim()
+            if (cleaned.isEmpty()) return null
+            val parts = cleaned.split('.')
+            if (parts.size > 2) return null
+            val whole = parts[0].ifEmpty { "0" }
+            val fraction = parts.getOrNull(1) ?: ""
+            if (!whole.all { it.isDigit() } || !fraction.all { it.isDigit() } || fraction.length > 2) return null
+            if (whole.length > 15) return null
+            val cents = fraction.padEnd(2, '0').ifEmpty { "00" }
+            return Money(whole.toLong() * 100 + cents.toLong(), currency)
+        }
     }
 }
