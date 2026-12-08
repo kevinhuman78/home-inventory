@@ -9,7 +9,9 @@ The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). T
 ```
 core/        Pure Kotlin Multiplatform — no Compose, no Android, no iOS.
              Domain model, catalogue parsing/resolution/validation, label
-             matching, value estimation, totals. Builds and tests anywhere.
+             matching, value estimation, totals, and the on-device database
+             (SQLDelight schema in src/commonMain/sqldelight, InventoryRepository).
+             Builds and tests anywhere.
 shared/      Compose Multiplatform UI for both platforms + platform glue.
              Android-KMP library target + iOS framework.
 androidApp/  Android entry point (MainActivity, manifest, assets). Thin.
@@ -86,7 +88,7 @@ Then:
 
 ```bash
 # Shared core — needs only a JDK
-./gradlew :core:jvmTest          # 11 unit tests
+./gradlew :core:jvmTest          # 20 tests, incl. the database against real SQLite
 ./gradlew :core:catalogCheck     # parses + validates the real catalogue, exits non-zero on errors
 python3 spec/validate_catalog.py spec/category-templates.v1.json
 
@@ -151,7 +153,7 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 | Phase | State |
 |---|---|
 | 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
-| 1 — Foundation | **Partial**: model, catalogue, validation and tests done; wrapper and CI green; app launches on an emulator; database, camera and storage are stubs |
+| 1 — Foundation | **In progress**: on-device database and repository done (20 tests); rooms and items entered by hand are stored (built, not yet tried on a phone); camera and photo storage not started; iOS never built |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
