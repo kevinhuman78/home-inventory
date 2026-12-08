@@ -21,14 +21,13 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :androidApp:assembleDebug :spike:assembleDebug --stacktrace
+      - run: ./gradlew :androidApp:assembleDebug --stacktrace
       - name: Push APKs to apk-builds
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir out && cd out
           cp ../androidApp/build/outputs/apk/debug/*.apk BeforeTheLoss-debug.apk
-          cp ../spike/build/outputs/apk/debug/*.apk BeforeTheLoss-Phase0-test.apk
           printf 'Built from %s at %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > BUILD.txt
           git init -q -b apk-builds
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add .

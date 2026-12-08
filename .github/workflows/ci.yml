@@ -68,14 +68,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       # The runner ships an Android SDK with licences accepted; AGP downloads the
       # missing compileSdk 37.2 platform and build-tools on first use.
-      - run: ./gradlew :androidApp:assembleDebug :spike:assembleDebug --stacktrace
+      - run: ./gradlew :androidApp:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v5
         with:
           name: androidApp-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
-          retention-days: 14
-      - uses: actions/upload-artifact@v5
-        with:
-          name: phase0-spike-apk
-          path: spike/build/outputs/apk/debug/*.apk
           retention-days: 14

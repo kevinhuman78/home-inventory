@@ -15,7 +15,7 @@ shared/      Compose Multiplatform UI for both platforms + platform glue.
 androidApp/  Android entry point (MainActivity, manifest, assets). Thin.
 iosApp/      SwiftUI host, XcodeGen spec, bundled catalogue. Thin.
 spec/        The category-template catalogue and its two validators.
-spike/       Phase 0 recognition test app — throwaway, see spike/README.md.
+docs/        Decisions, e.g. docs/phase0-decision.md.
 .github/     CI: core tests, catalogue gates, Android debug APK.
 ```
 
@@ -150,11 +150,11 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 
 | Phase | State |
 |---|---|
-| 0 — Recognition spike | **Spike app built** (`spike/`, CI artifact `phase0-spike-apk`); not yet run on a phone, 50-item test not started |
+| 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
 | 1 — Foundation | **Partial**: model, catalogue, validation and tests done; wrapper and CI green; app launches on an emulator; database, camera and storage are stubs |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
 | 5–6 | Not started |
 
-Next concrete steps: build iOS on a Mac, try a real Android phone, run the Phase 0 recognition spike, then SQLDelight in `core`, CameraX and AVFoundation behind the existing `ImageRef` contract, then ML Kit behind `OnDeviceRecogniser`.
+Next concrete steps: build iOS on a Mac, try the real app on a phone, then SQLDelight in `core`, CameraX and AVFoundation behind the existing `ImageRef` contract, then ML Kit behind `OnDeviceRecogniser`.

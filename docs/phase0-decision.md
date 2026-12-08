@@ -55,9 +55,11 @@ Five photos are too few to prove a 90% rate. They are enough to show OCR is the 
 
 Both new categories are in the catalogue as content version 2026.12.2 (`audio_equipment`, `musical_instrument`; 32 categories plus the fallback). The validator passes. Their value bands are placeholders, like the rest. `musical_instrument` deliberately does not claim ML Kit's "Musical instrument" label, which in this test fired on speakers, laptops and furniture.
 
-## Before Phase 0 is closed
+## Closing Phase 0
 
 - ~~Reply limit~~: raised to 1,024 tokens in v0.0.3; no failures in the follow-up.
 - ~~Serial-plate test~~: done with 5 photos (above); laptop serial confirmed by the owner.
-- Look at the two refrigerator photos the cloud got wrong, to tell whether it was the photo (a close-up, or the inside) or the model.
-- Then delete `spike/` (and its debug key), as planned.
+- Two refrigerator photos the cloud got wrong: **not reviewed**. Android hides the app's photo folder on the owner's phone. Worth watching for in Phase 3.
+- ~~Delete `spike/`~~: removed 8 Dec 2026 with its debug key; it stays in git history.
+
+**Phase 0 is closed.**
