@@ -44,8 +44,8 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Check | Result |
 | --- | --- |
 | `:core:jvmTest` | 11 tests, 0 failures (8 Dec, first workspace) |
-| `:core:catalogCheck` | Passes: 31 templates, 0 errors, 3 expected synonym warnings |
-| `python3 spec/validate_catalog.py` | Passes |
+| `:core:catalogCheck` | Passes on CI with catalogue 2026.12.2: 33 entries, 0 errors (run 48129738033, 8 Dec) |
+| `python3 spec/validate_catalog.py` | Passes: 33 entries, 3 expected synonym warnings |
 | Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
 | `:androidApp:assembleDebug` | Passes: 12 MB debug APK against API 37.2 |
 | Gradle wrapper | **Works:** Android Studio on hub1 synced and built through it with Gradle 9.8.1. `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
