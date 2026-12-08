@@ -9,13 +9,22 @@ import homeinv.core.catalog.CategoryCatalog
 import homeinv.core.data.InventoryRepository
 import homeinv.core.model.Item
 import homeinv.core.model.ItemStatus
+import homeinv.core.model.PhotoRole
 import homeinv.core.model.Room
+import homeinv.core.recognize.ImageRef
 
 /** Which screen is showing. Kept tiny on purpose: three screens in Phase 1. */
 sealed interface Screen {
     data object Rooms : Screen
     data class RoomDetail(val roomId: String) : Screen
     data class EditItem(val roomId: String, val itemId: String?) : Screen
+
+    /**
+     * The camera. With no [itemId], every shot becomes a new draft item in the
+     * room (the start of Journey A). With an [itemId], the shot is added to that
+     * item in the given [role] and the camera closes.
+     */
+    data class Camera(val roomId: String, val itemId: String? = null, val role: PhotoRole = PhotoRole.FRONT) : Screen
 }
 
 /**
@@ -30,12 +39,18 @@ sealed interface Screen {
 class InventoryState(
     private val repository: InventoryRepository,
     val catalog: CategoryCatalog,
+    /** Called with photo paths no item uses any more, so the platform can delete the files. */
+    private val onPhotosReleased: (List<String>) -> Unit = {},
 ) {
     var rooms by mutableStateOf(repository.rooms())
         private set
     var items by mutableStateOf(repository.allItems())
         private set
     var screen by mutableStateOf<Screen>(Screen.Rooms)
+
+    /** Photos taken in the current camera session, for the on-screen counter. */
+    var shotsThisSession by mutableStateOf(0)
+        private set
 
     fun itemsIn(roomId: String): List<Item> = items.filter { it.roomId == roomId }
 
@@ -50,6 +65,42 @@ class InventoryState(
         Screen.Rooms -> false
         is Screen.RoomDetail -> { screen = Screen.Rooms; true }
         is Screen.EditItem -> { screen = Screen.RoomDetail(current.roomId); true }
+        is Screen.Camera -> { closeCamera(); true }
+    }
+
+    fun openCamera(roomId: String, itemId: String? = null, role: PhotoRole = PhotoRole.FRONT) {
+        shotsThisSession = 0
+        screen = Screen.Camera(roomId, itemId, role)
+    }
+
+    fun closeCamera() {
+        val current = screen as? Screen.Camera ?: return
+        screen = if (current.itemId != null) Screen.EditItem(current.roomId, current.itemId) else Screen.RoomDetail(current.roomId)
+    }
+
+    /** A photo from the camera: a new draft item, or an extra photo for an existing one. */
+    fun photoTaken(photo: ImageRef) {
+        val current = screen as? Screen.Camera ?: return
+        change {
+            if (current.itemId == null) {
+                val draft = repository.addItem(roomId = current.roomId, name = "New item ${repository.itemCount(current.roomId) + 1}")
+                repository.addPhoto(draft.id, PhotoRole.FRONT, photo.localPath, photo.widthPx, photo.heightPx)
+            } else {
+                repository.addPhoto(current.itemId, current.role, photo.localPath, photo.widthPx, photo.heightPx)
+            }
+        }
+        shotsThisSession += 1
+        if (current.itemId != null) closeCamera()
+    }
+
+    fun deletePhoto(photoId: String) = change {
+        repository.deletePhoto(photoId)?.let { onPhotosReleased(listOf(it)) }
+    }
+
+    /** Hard-deletes what was deleted more than 30 days ago, and releases its photo files. */
+    fun purgeOldDeletions() = change {
+        val released = repository.purgeDeleted()
+        if (released.isNotEmpty()) onPhotosReleased(released)
     }
 
     fun addRoom(name: String) = change { repository.addRoom(name) }

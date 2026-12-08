@@ -140,8 +140,14 @@ SELECT * FROM item_photo WHERE item_id = ? ORDER BY captured_at;
 insertPhoto:
 INSERT INTO item_photo (id, item_id, role, path, width, height, captured_at) VALUES (?, ?, ?, ?, ?, ?, ?);
 
+photoById:
+SELECT * FROM item_photo WHERE id = ?;
+
 deletePhoto:
 DELETE FROM item_photo WHERE id = ?;
+
+countPhotosWithPath:
+SELECT COUNT(*) FROM item_photo WHERE path = ?;
 
 -- Purge: hard-delete what was soft-deleted before :cutoff (30-day rule) ------
 

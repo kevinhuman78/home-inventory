@@ -151,6 +151,20 @@ class InventoryRepositoryTest {
     }
 
     @Test
+    fun `a photo file shared by two items is only released when neither uses it`() {
+        val repo = freshRepository()
+        val room = repo.addRoom("Office")
+        val a = repo.addItem(room.id, "Laptop")
+        val b = repo.addItem(room.id, "Laptop bag")
+        val pa = repo.addPhoto(a.id, PhotoRole.FRONT, "photos/same.jpg", 10, 10)
+        val pb = repo.addPhoto(b.id, PhotoRole.DETAIL, "photos/same.jpg", 10, 10)
+
+        assertNull(repo.deletePhoto(pa.id), "still used by the other item")
+        assertEquals("photos/same.jpg", repo.deletePhoto(pb.id))
+        assertTrue(repo.item(a.id)!!.photos.isEmpty())
+    }
+
+    @Test
     fun `20 items survive closing and reopening the database`() {
         // Phase 1's exit criterion, at the data layer: add 20 items, "kill the
         // app" (drop the driver), reopen from the same file, everything is there.

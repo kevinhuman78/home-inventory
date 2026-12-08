@@ -9,6 +9,7 @@ import homeinv.app.App
 import homeinv.app.InventoryState
 import homeinv.core.data.InventoryRepository
 import homeinv.core.db.BeforeTheLossDatabase
+import homeinv.core.photos.FilePhotoStore
 
 class MainActivity : ComponentActivity() {
 
@@ -23,7 +24,12 @@ class MainActivity : ComponentActivity() {
         // Copied into assets from spec/category-templates.v1.json at build time.
         val bundled = assets.open(CATALOGUE_ASSET).bufferedReader().use { it.readText() }
         val catalog = InventoryState.loadCatalogue(repository, bundled)
-        val state = InventoryState(repository, catalog)
+
+        // Photos live next to the database in private storage, named by their hash.
+        val photos = FilePhotoStore(filesDir)
+        val state = InventoryState(repository, catalog, onPhotosReleased = { paths -> paths.forEach(photos::delete) })
+        state.purgeOldDeletions()
+        val platform = AndroidPlatformServices(this, photos)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -35,7 +41,7 @@ class MainActivity : ComponentActivity() {
             }
         })
 
-        setContent { App(state) }
+        setContent { App(state, platform) }
     }
 
     private companion object {

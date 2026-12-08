@@ -143,7 +143,16 @@ class InventoryRepository(
         return ItemPhoto(id, role, path, width, height, capturedAt)
     }
 
-    fun deletePhoto(id: String) = q.deletePhoto(id)
+    /**
+     * Removes a photo from its item. Returns the photo's path if no other item
+     * still uses the same file (photos are content-addressed and can be shared),
+     * so the caller can delete the file; null otherwise.
+     */
+    fun deletePhoto(id: String): String? {
+        val path = q.photoById(id).executeAsOneOrNull()?.path ?: return null
+        q.deletePhoto(id)
+        return path.takeIf { q.countPhotosWithPath(it).executeAsOne() == 0L }
+    }
 
     /**
      * Hard-deletes anything soft-deleted more than [retentionMillis] ago
@@ -158,7 +167,8 @@ class InventoryRepository(
             q.purgePhotos(cutoff)
             q.purgeItems(cutoff)
             q.purgeRooms(cutoff)
-            paths
+            // A file shared with a live item (same photo, same hash) must stay.
+            paths.distinct().filter { q.countPhotosWithPath(it).executeAsOne() == 0L }
         }
     }
 

@@ -1,5 +1,6 @@
 package homeinv.app
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import homeinv.core.model.FieldValue
@@ -44,6 +51,7 @@ import homeinv.core.model.InventorySummary
 import homeinv.core.model.Item
 import homeinv.core.model.ItemStatus
 import homeinv.core.model.Money
+import homeinv.core.model.PhotoRole
 import homeinv.core.model.Room
 import homeinv.core.model.ValueSource
 
@@ -53,22 +61,35 @@ import homeinv.core.model.ValueSource
  * by the category templates and recognition arrive in Phase 3.
  */
 @Composable
-fun App(state: InventoryState) {
+fun App(state: InventoryState, platform: PlatformServices) {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            val current = state.screen
+            if (current is Screen.Camera) {
+                // Full screen, edge to edge: the camera handles its own insets.
+                val roomName = state.room(current.roomId)?.name ?: ""
+                val title = if (current.itemId == null) roomName else
+                    (if (current.role == PhotoRole.LABEL) "Label photo · " else "Photo · ") + (state.item(current.itemId)?.name ?: "")
+                platform.Camera(
+                    title = title,
+                    shotsSoFar = state.shotsThisSession,
+                    onPhoto = { state.photoTaken(it) },
+                    onClose = { state.closeCamera() },
+                )
+            } else Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 when (val screen = state.screen) {
                     Screen.Rooms -> RoomsScreen(state)
+                    is Screen.Camera -> Unit
                     is Screen.RoomDetail -> {
                         val room = state.room(screen.roomId)
                         if (room != null) {
-                            RoomScreen(state, room)
+                            RoomScreen(state, platform, room)
                         } else {
                             // The room was deleted (or archived) while open: go back to the list.
                             LaunchedEffect(screen) { state.screen = Screen.Rooms }
                         }
                     }
-                    is Screen.EditItem -> ItemEditor(state, screen.roomId, screen.itemId?.let { state.item(it) })
+                    is Screen.EditItem -> ItemEditor(state, platform, screen.roomId, screen.itemId?.let { state.item(it) })
                 }
             }
         }
@@ -158,7 +179,7 @@ private fun AddRoomDialog(existing: List<String>, onAdd: (String) -> Unit, onDis
 }
 
 @Composable
-private fun RoomScreen(state: InventoryState, room: Room) {
+private fun RoomScreen(state: InventoryState, platform: PlatformServices, room: Room) {
     val roomItems = state.itemsIn(room.id)
     var menuOpen by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -183,8 +204,11 @@ private fun RoomScreen(state: InventoryState, room: Room) {
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { state.screen = Screen.EditItem(room.id, null) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Add item")
+        Button(onClick = { state.openCamera(room.id) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Capture items")
+        }
+        OutlinedButton(onClick = { state.screen = Screen.EditItem(room.id, null) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Add item by hand")
         }
         Spacer(Modifier.height(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -195,6 +219,10 @@ private fun RoomScreen(state: InventoryState, room: Room) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        item.photos.firstOrNull()?.let { photo ->
+                            PhotoThumb(platform, photo.path, 56)
+                            Spacer(Modifier.width(12.dp))
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(item.name, style = MaterialTheme.typography.bodyLarge)
                             Text(
@@ -257,7 +285,7 @@ private fun RoomScreen(state: InventoryState, room: Room) {
 // Items ---------------------------------------------------------------------
 
 @Composable
-private fun ItemEditor(state: InventoryState, roomId: String, item: Item?) {
+private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId: String, item: Item?) {
     var name by remember(item?.id) { mutableStateOf(item?.name ?: "") }
     var categoryKey by remember(item?.id) { mutableStateOf(item?.categoryKey ?: "other") }
     var value by remember(item?.id) { mutableStateOf(item?.replacementValue()?.let { plain(it) } ?: "") }
@@ -274,6 +302,24 @@ private fun ItemEditor(state: InventoryState, roomId: String, item: Item?) {
         TextButton(onClick = { state.screen = Screen.RoomDetail(roomId) }) { Text("< ${state.room(roomId)?.name ?: "Back"}") }
         Text(if (item == null) "New item" else "Edit item", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
 
+        if (item != null) {
+            Text("Photos", style = MaterialTheme.typography.titleSmall)
+            if (item.photos.isEmpty()) Text("No photos yet.", style = MaterialTheme.typography.bodySmall)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(item.photos, key = { it.id }) { photo ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        PhotoThumb(platform, photo.path, 96)
+                        Text(photo.role.slug, style = MaterialTheme.typography.labelSmall)
+                        TextButton(onClick = { state.deletePhoto(photo.id) }) { Text("Remove") }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { state.openCamera(roomId, item.id, PhotoRole.FRONT) }) { Text("Add photo") }
+                OutlinedButton(onClick = { state.openCamera(roomId, item.id, PhotoRole.LABEL) }) { Text("Add label photo") }
+            }
+            HorizontalDivider()
+        }
         OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedButton(onClick = { pickingCategory = true }, modifier = Modifier.fillMaxWidth()) {
             Text("Category: ${state.categoryName(categoryKey)}")
@@ -363,6 +409,17 @@ private fun ItemEditor(state: InventoryState, roomId: String, item: Item?) {
             },
             confirmButton = { TextButton(onClick = { pickingRoom = false }) { Text("Cancel") } },
         )
+    }
+}
+
+@Composable
+private fun PhotoThumb(platform: PlatformServices, path: String, sizeDp: Int) {
+    val bitmap = remember(path) { platform.thumbnail(path) }
+    val modifier = Modifier.size(sizeDp.dp).clip(RoundedCornerShape(8.dp))
+    if (bitmap != null) {
+        Image(bitmap = bitmap, contentDescription = "Item photo", contentScale = ContentScale.Crop, modifier = modifier)
+    } else {
+        Box(modifier, contentAlignment = Alignment.Center) { Text("photo", style = MaterialTheme.typography.labelSmall) }
     }
 }
 
