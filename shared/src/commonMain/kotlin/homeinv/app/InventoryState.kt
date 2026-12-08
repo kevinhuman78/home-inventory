@@ -87,12 +87,15 @@ class InventoryState(
          * half-applied: if validation finds errors, the installed one stays.
          */
         fun loadCatalogue(repository: InventoryRepository, bundledJson: String): CategoryCatalog {
-            runCatching {
+            try {
                 val bundled = CategoryCatalog.parse(bundledJson)
                 val errors = CatalogValidator().validate(bundled).filter { it.severity == CatalogIssue.Severity.ERROR }
                 if (errors.isEmpty()) {
                     repository.installCatalogueIfNewer(bundled.contentVersion, bundled.schemaVersion, bundledJson)
                 }
+            } catch (e: Exception) {
+                // A bundled catalogue that fails to parse is never installed; the
+                // installed one (if any) stays in use.
             }
             val installed = repository.installedCatalogueJson()
             return installed?.let { runCatching { CategoryCatalog.parse(it) }.getOrNull() }

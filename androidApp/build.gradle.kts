@@ -16,8 +16,21 @@ android {
         applicationId = "app.homeinv"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    // A fixed, committed debug key so every test build installs over the last
+    // one and the phone keeps its inventory. CI runners otherwise make a fresh
+    // debug key per run, which forces an uninstall (and wipes the database).
+    // Test builds only; a release key is never committed.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug-test.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildFeatures { compose = true }
