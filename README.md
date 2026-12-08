@@ -130,8 +130,8 @@ Run here with JDK 21 and Gradle 9.8.1, using an Android SDK installed from the c
 | Dependency resolution — `:shared` `androidCompileClasspath` | passes — `org.jetbrains.compose.{runtime,foundation,ui}:1.13.0`, `org.jetbrains.compose.material3:material3:1.9.0` (material3 is versioned separately by the plugin), `androidx.compose.*:1.13.0` |
 | Dependency resolution — `:androidApp` `debugCompileClasspath` / `debugRuntimeClasspath` | passes — `androidx.activity:activity-compose:1.12.0` |
 | `:androidApp:assembleDebug` | **passes** — 12 MB debug APK, compiled against API 37.2 with build-tools 37.0.0, catalogue present at `assets/category-templates.v1.json` |
-| CI workflow | **written, never run** — YAML parses; no job has executed on a runner yet |
-| Running the app | never launched — no emulator or device on this machine; the UI has never been rendered |
+| CI workflow | **passes** — first GitHub Actions run green on all four jobs, 8 Dec 2026 |
+| Running the app | **launched** on an Android emulator (API 37.0) from Android Studio on Windows, 8 Dec 2026: rooms list, capture stub and confirm all respond |
 | iOS framework / `iosApp` | not attempted — needs macOS and Xcode |
 
 Known non-fatal warnings: `compose.runtime`/`foundation`/`material3`/`ui` accessors in `shared/build.gradle.kts` are deprecated in Compose Multiplatform 1.13 ("Specify dependency directly"). They still resolve to the published `org.jetbrains.compose.*:1.13.0` artifacts — verified by the classpath resolution above — but they will disappear in a future release. Migrate to explicit coordinates on the next Compose bump.

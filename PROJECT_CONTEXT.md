@@ -45,7 +45,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
 | `:androidApp:assembleDebug` | Passes: 12 MB debug APK against API 37.2 |
 | Gradle wrapper | **Works:** Android Studio on hub1 synced and built through it with Gradle 9.8.1. `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
-| CI (`.github/workflows/ci.yml`) | **Written, never run.** YAML parses; no job has executed on a runner. Waiting on the GitHub repo `kevinhuman78/home-inventory`, which the owner must create (Claude sessions can't create repos) |
+| CI (`.github/workflows/ci.yml`) | **Green on first run**, 8 Dec 2026 (run 48049660969, `kevinhuman78/home-inventory`, private): wrapper validation, Python gate, core tests + catalogCheck (31 templates, 0 errors), Android debug APK (AGP fetched platform 37.2 on the runner). Actions then bumped to current majors (checkout v5, setup-java v5, setup-python v6, gradle/actions v5, upload-artifact v5) to clear Node 20 deprecation warnings |
 | Running the app | **Launched on an emulator, 8 Dec 2026** — Android Studio on the owner's Windows PC (hub1), "Medium Phone API 37.0" emulator. Gradle 9.8.1 sync succeeded (Studio installed SDK Platform 37.2 itself), debug build + install in ~1.5 min. Rooms screen rendered with the catalogue loaded; opened Living Room, captured two stub items, confirmed one — counts updated correctly. The camera is still a stub |
 | iOS | Never built (needs macOS + Xcode) |
 
@@ -63,12 +63,13 @@ Note on file names in this project: docs written by Claude without a folder land
 8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
 9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 
+10. Pushed to GitHub (`kevinhuman78/home-inventory`, private); the first CI run passed all four jobs.
+
 ## Suggested next steps, in order
 
-1. Owner creates the empty private repo `kevinhuman78/home-inventory`; then push and fix whatever the first CI run turns up.
-2. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
-3. Phase 0 recognition spike (50 real items, ≥80% right category) before further Phase 1 feature work. Needs decision 7.
-4. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
+1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
+2. Phase 0 recognition spike (50 real items, ≥80% right category) before further Phase 1 feature work. Needs decision 7.
+3. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
 
 Smaller items:
 

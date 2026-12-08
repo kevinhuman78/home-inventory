@@ -18,15 +18,15 @@ jobs:
     name: Validate Gradle wrapper
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/checkout@v5
+      - uses: gradle/actions/wrapper-validation@v5
 
   catalogue:
     name: Catalogue gate (Python)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       # Standard library only. Not --strict: the catalogue has 3 expected
@@ -38,19 +38,19 @@ jobs:
     needs: wrapper
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       # --configure-on-demand keeps :shared and :androidApp unconfigured, so this
       # job needs no Android SDK. iOS targets are skipped on Linux
       # (kotlin.native.ignoreDisabledTargets=true).
       - run: ./gradlew :core:jvmTest :core:catalogCheck --configure-on-demand --stacktrace
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: core-test-reports
           path: core/build/reports/tests/
@@ -60,16 +60,16 @@ jobs:
     needs: wrapper
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       # The runner ships an Android SDK with licences accepted; AGP downloads the
       # missing compileSdk 37.2 platform and build-tools on first use.
       - run: ./gradlew :androidApp:assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: androidApp-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
