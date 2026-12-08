@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "contentVersion": "2026.12.1",
+  "contentVersion": "2026.12.2",
   "currency": "USD",
   "valueBandSource": "placeholder-estimate-2026-12",
   "conditionFactors": {
@@ -502,6 +502,42 @@
       ]
     },
 
+    {
+      "key": "audio_equipment",
+      "displayName": "Audio equipment",
+      "group": "electronics",
+      "labelPriority": 80,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The sticker on the back or underneath",
+      "extends": ["electronics"],
+      "valueBand": { "low": 50, "median": 300, "high": 2000 },
+      "labelSynonyms": ["speaker", "loudspeaker", "bookshelf speaker", "smart speaker", "soundbar", "sound bar", "subwoofer", "receiver", "av receiver", "stereo", "stereo amplifier", "turntable", "record player", "headphones"],
+      "notes": "Added after Phase 0 (8 Dec 2026): 4 of the owner's 50 items were home audio (speakers, a receiver). Amplifiers for instruments belong to musical_instrument, so plain 'amplifier' is that template's synonym; this one claims only 'stereo amplifier'.",
+      "fields": [
+        { "key": "audio_type", "label": "Type", "type": "choice", "choices": ["speaker", "soundbar", "subwoofer", "receiver", "amplifier", "turntable", "headphones", "other"], "required": true, "prefill": "model", "order": 210 },
+        { "key": "wireless", "label": "Wireless / smart", "type": "bool", "default": false, "order": 220 },
+        { "key": "power_watts", "label": "Power rating", "type": "int", "unit": "W", "min": 0, "order": 230 },
+        { "key": "pieces", "label": "Pieces in the set", "type": "int", "default": 1, "min": 1, "max": 20, "order": 240, "help": "For example 2 for a pair of speakers, 5 for a surround set" }
+      ]
+    },
+    {
+      "key": "musical_instrument",
+      "displayName": "Musical instrument",
+      "group": "valuable",
+      "labelPriority": 75,
+      "asksForLabelPhoto": true,
+      "labelPhotoPrompt": "The serial number: inside the sound hole, on the back of the headstock, or on the back panel",
+      "extends": ["valuable"],
+      "valueBand": { "low": 100, "median": 700, "high": 5000 },
+      "labelSynonyms": ["piano", "digital piano", "upright piano", "grand piano", "electronic keyboard", "synthesizer", "guitar", "acoustic guitar", "electric guitar", "bass guitar", "ukulele", "violin", "cello", "drum", "drum kit", "drum set", "saxophone", "trumpet", "flute", "amplifier", "guitar amplifier", "bass amplifier"],
+      "notes": "Added after Phase 0 at the owner's request (8 Dec 2026): a piano, a guitar and an instrument amplifier were in the 50-item test. Deliberately does NOT claim ML Kit's 'Musical instrument' label: in Phase 0 it fired on speakers, laptops and furniture, so it would make on-device matching confidently wrong. Plain 'keyboard' is left out because it collides with computer keyboards.",
+      "fields": [
+        { "key": "instrument_type", "label": "Instrument", "type": "choice", "choices": ["piano", "digital_piano", "keyboard", "guitar", "bass_guitar", "amplifier", "drums", "strings", "woodwind", "brass", "other"], "required": true, "prefill": "model", "order": 210 },
+        { "key": "model_number", "label": "Model", "type": "text", "prefill": "ocr", "export": true, "order": 220 },
+        { "key": "serial_number", "label": "Serial number", "type": "serial", "prefill": "ocr", "export": true, "order": 230 },
+        { "key": "case_included", "label": "Case included", "type": "bool", "default": false, "order": 240 }
+      ]
+    },
     {
       "key": "bicycle",
       "displayName": "Bicycle",
