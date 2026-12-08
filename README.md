@@ -150,7 +150,7 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 
 | Phase | State |
 |---|---|
-| 0 — Recognition spike | Not started |
+| 0 — Recognition spike | **Spike app built** (`spike/`, CI artifact `phase0-spike-apk`); not yet run on a phone, 50-item test not started |
 | 1 — Foundation | **Partial**: model, catalogue, validation and tests done; wrapper and CI green; app launches on an emulator; database, camera and storage are stubs |
 | 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
 | 3 — Recognition | Interfaces and tier-merge rules only |
