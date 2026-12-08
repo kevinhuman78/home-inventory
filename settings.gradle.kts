@@ -34,3 +34,5 @@ rootProject.name = "HomeInventory"
 include(":core")
 include(":shared")
 include(":androidApp")
+// Phase 0 recognition spike — throwaway, delete after the Phase 0 decision.
+include(":spike")
