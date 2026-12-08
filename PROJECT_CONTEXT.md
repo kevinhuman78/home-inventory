@@ -43,7 +43,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 
 | Check | Result |
 | --- | --- |
-| `:core:jvmTest` | **22 tests, 0 failures** on CI (8 Dec): 13 core + 9 database tests against real SQLite, incl. 20 items surviving a close/reopen. CI now prints each test |
+| `:core:jvmTest` | **21 tests, 0 failures** on CI (8 Dec): 12 core + 9 database tests against real SQLite, incl. 20 items surviving a close/reopen. CI now prints each test |
 | `:core:catalogCheck` | Passes on CI with catalogue 2026.12.2: 33 entries, 0 errors (run 48129738033, 8 Dec) |
 | `python3 spec/validate_catalog.py` | Passes: 33 entries, 3 expected synonym warnings |
 | Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
