@@ -21,6 +21,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Catalogue validation | `spec/validate_catalog.py` (commit gate) + `CatalogValidator` in `core` (on-device), same rules |
 | Toolchain pins | Kotlin 2.5.0, Gradle 9.8.1, AGP 9.4.1, Compose Multiplatform 1.13.0, compileSdk 37.2, targetSdk 36 |
 | iOS targets | `iosArm64` + `iosSimulatorArm64` only (CMP 1.13 has no `iosX64`, so no Intel-Mac simulator) |
+| First real user | **The owner** (8 Dec 2026). Phase 0's 50 test photos are shot in the owner's own home |
 | App name | **BeforeTheLoss** (owner, 8 Dec 2026). Owner checked the app stores and the web the same day: available, no conflicts found (owner's search; a formal trademark-office search has not been recorded). Shown as the Android launcher label, the iOS display name and the home-screen title. Code identifiers are unchanged: package `homeinv.*`, applicationId / bundle id `app.homeinv`, repo `home-inventory` — the applicationId and bundle id become permanent at the first store upload, so settle them before Phase 5 |
 | CI | GitHub Actions, four jobs: wrapper validation, Python catalogue gate, core tests + catalogCheck (no Android SDK), Android debug APK. iOS added later on a macOS runner |
 
@@ -32,10 +33,9 @@ This file carries the history of the project from its first workspace (Freebuff 
 4. Track purchase price and replacement value, or replacement only? (Assumed both.)
 5. Document vault in v1? (Assumed out of scope.)
 6. Personal tool or store product?
-7. Who the first real user is. (Needed before Phase 0: the 50 test photos should be shot in that person's home.) The app name is decided: BeforeTheLoss.
-8. Final applicationId / iOS bundle id (currently `app.homeinv`) — permanent once uploaded to a store.
+7. Final applicationId / iOS bundle id (currently `app.homeinv`) — permanent once uploaded to a store.
 
-(The old §12 question about Kotlin Multiplatform vs Android-first is answered: one codebase. ROADMAP §12 still lists it.)
+(Answered and removed from this list: Kotlin Multiplatform vs Android-first → one codebase; app name → BeforeTheLoss; first real user → the owner. ROADMAP §12 still lists them as open.)
 
 ## Build state
 
@@ -68,16 +68,17 @@ Note on file names in this project: docs written by Claude without a folder land
 9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 10. Pushed to GitHub (`kevinhuman78/home-inventory`, private); the first CI run passed all four jobs.
 11. Owner named the app **BeforeTheLoss**; user-visible name updated on Android, iOS and the home screen. Owner confirmed the name is free on the app stores and the web.
+12. Owner will be the first real user; Phase 0 is unblocked.
 
 ## Suggested next steps, in order
 
 1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
-2. Phase 0 recognition spike (50 real items, ≥80% right category) before further Phase 1 feature work. Needs decision 7.
+2. Phase 0 recognition spike (50 real items in the owner's home, ≥80% right category) before further Phase 1 feature work. Unblocked; first needs a tier-2 vision provider picked for the one cloud call.
 3. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
 
 Smaller items:
 
-- ROADMAP: remove the answered KMP question from §12 and set the working name to BeforeTheLoss (still to do).
+- ROADMAP: mark the answered §12 questions (KMP, name, first user) and set the working name to BeforeTheLoss (still to do).
 - Android Studio offers an AGP upgrade past 9.4.1 — decline it unless the whole toolchain set moves together.
 - Revisit targetSdk 36 vs compileSdk 37.2 before Play submission.
 - Migrate the deprecated `compose.*` dependency accessors to explicit coordinates on the next Compose bump.
