@@ -60,8 +60,8 @@ Note on file names in this project: docs written by Claude without a folder land
 5. Real Gradle build: the single-module layout failed under AGP 9, so it was restructured into four modules. `catalogCheck` path bug fixed. Roadmap §6–§8 rewritten for the one-codebase plan (20 weeks to both stores).
 6. Leftovers fixed: `.gitignore` asset path, README wording; dependency versions resolved against Google and Maven Central.
 7. Android SDK installed without sudo; `assembleDebug` succeeded after removing `iosX64` and bumping compileSdk to 37.2.
-9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
+9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 
 ## Suggested next steps, in order
 
