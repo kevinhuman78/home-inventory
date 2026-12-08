@@ -45,8 +45,8 @@ This file carries the history of the project from its first workspace (Freebuff 
 | Dependency resolution (shared + androidApp) | All resolve; material3 resolves to 1.9.0 (versioned separately) |
 | `:androidApp:assembleDebug` | Passes: 12 MB debug APK against API 37.2 |
 | Gradle wrapper | **Written, not yet run.** `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` (→ 9.8.1 bin). Generated offline with Gradle 8.14.3, so the jar is 8.14.3's (official, passes wrapper validation; runs any Gradle version). Re-run `./gradlew wrapper --gradle-version 9.8.1` once to refresh it. The jar is binary and is not stored in this project — it was delivered as a file in the chat |
-| CI (`.github/workflows/ci.yml`) | **Written, never run.** YAML parses; no job has executed on a runner |
-| Running the app | Never launched (no emulator or device was available) |
+| CI (`.github/workflows/ci.yml`) | **Written, never run.** YAML parses; no job has executed on a runner. Waiting on the GitHub repo `kevinhuman78/home-inventory`, which the owner must create (Claude sessions can't create repos) |
+| Running the app | **Launched on an emulator, 8 Dec 2026** — Android Studio on the owner's Windows PC (hub1), "Medium Phone API 37.0" emulator. Gradle 9.8.1 sync succeeded (Studio installed SDK Platform 37.2 itself), debug build + install in ~1.5 min. Rooms screen rendered with the catalogue loaded; opened Living Room, captured two stub items, confirmed one — counts updated correctly. The camera is still a stub |
 | iOS | Never built (needs macOS + Xcode) |
 
 Note on file names in this project: docs written by Claude without a folder land under `claude/`, so the new files appear as `claude/gradlew`, `claude/gradlew.bat`, `claude/gradle__wrapper__gradle-wrapper.properties` and `claude/.github__workflows__ci.yml`. Their repo paths are `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties` and `.github/workflows/ci.yml`.
@@ -60,18 +60,20 @@ Note on file names in this project: docs written by Claude without a folder land
 5. Real Gradle build: the single-module layout failed under AGP 9, so it was restructured into four modules. `catalogCheck` path bug fixed. Roadmap §6–§8 rewritten for the one-codebase plan (20 weeks to both stores).
 6. Leftovers fixed: `.gitignore` asset path, README wording; dependency versions resolved against Google and Maven Central.
 7. Android SDK installed without sudo; `assembleDebug` succeeded after removing `iosX64` and bumping compileSdk to 37.2.
+9. Repo assembled from the project docs into git (first commit), copied to `C:\Users\kevin\ApkProjects\home-inventory` on hub1, and run in Android Studio on an emulator — first launch ever. Fixed the iOS entry point import (`platform.UIKit.UIViewController`; the old `platform.UIKit.UI.ViewController` could not have compiled).
 8. Project moved to Claude (8 Dec). Gradle wrapper and CI workflow written; README updated (compileSdk sample fixed to 37.2, wrapper and CI sections, verified table marks CI as unrun). Nothing was built in this step — the workspace had no network access and only Gradle 8.14.3.
 
 ## Suggested next steps, in order
 
-1. Commit the wrapper (including the jar) and the CI workflow to a GitHub repo and push; fix whatever the first CI run turns up. The Android job is the most likely to need a tweak (AGP fetching platform 37.2 on the runner).
-2. Boot the APK on an emulator or phone to prove it starts. In the same week, build the iOS side on a Mac (`cd iosApp && xcodegen generate`).
+1. Owner creates the empty private repo `kevinhuman78/home-inventory`; then push and fix whatever the first CI run turns up.
+2. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android has now launched on an emulator; a real phone is still untried.
 3. Phase 0 recognition spike (50 real items, ≥80% right category) before further Phase 1 feature work. Needs decision 7.
 4. Then Phase 1: SQLDelight schema in `core`, CameraX/AVFoundation behind `ImageRef`, then ML Kit behind `OnDeviceRecogniser`.
 
 Smaller items:
 
-- Remove the answered KMP question from ROADMAP §12.
+- Remove the answered KMP question from ROADMAP §12 (still to do).
+- Android Studio offers an AGP upgrade past 9.4.1 — decline it unless the whole toolchain set moves together.
 - Revisit targetSdk 36 vs compileSdk 37.2 before Play submission.
 - Migrate the deprecated `compose.*` dependency accessors to explicit coordinates on the next Compose bump.
 - Add a macOS CI job once iOS has built once by hand.
