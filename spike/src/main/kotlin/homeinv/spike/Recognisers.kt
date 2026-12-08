@@ -133,7 +133,7 @@ class ClaudeClient(private val apiKey: String, private val model: String) {
 
         val body = buildJsonObject {
             put("model", model)
-            put("max_tokens", 300)
+            put("max_tokens", 1024)
             putJsonArray("messages") {
                 addJsonObject {
                     put("role", "user")

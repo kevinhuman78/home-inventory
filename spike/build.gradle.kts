@@ -18,8 +18,8 @@ android {
         applicationId = "app.homeinv.spike"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 2
-        versionName = "0.0.2-phase0"
+        versionCode = 3
+        versionName = "0.0.3-phase0"
     }
 
     // A fixed debug key committed with the spike, so each new test build
