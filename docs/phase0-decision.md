@@ -1,6 +1,7 @@
 # Phase 0 decision: recognition (BeforeTheLoss)
 
 **Test:** 50 items photographed by the owner in his own home, 8 Dec 2026, 12:32–13:01, Galaxy S22, spike app v0.0.2. One photo per item; the owner chose the true category for each. Source data: `phase0.csv` (owner's Google Drive).
+**Serial-plate follow-up:** 5 sticker/rating-plate photos with the true serial typed in, 8 Dec 2026, 13:12–13:17, spike v0.0.3.
 **Status:** recommendation, awaiting the owner's sign-off on the three decisions at the end.
 
 ## Results against the exit criteria (ROADMAP §7)
@@ -10,7 +11,7 @@
 | Right category, on-device (ML Kit labels + our synonym table) | ≥ 80% | **17 / 50 (34%)**, counting "no match" as right when the item really was "Something else" | **Fails, badly** |
 | Right category, cloud (Claude Haiku 5.5) | — | **42 / 47 answered (89%)**; 42 / 50 (84%) counting 3 failed calls | **Passes** |
 | Right by either | — | 44 / 50 (88%) | — |
-| Serial plate read by on-device OCR | ≥ 90% | **Not measured**: no label photos were logged | **Open** |
+| Serial plate read by on-device OCR | ≥ 90% | **4 / 5** exact; the 5th (laptop) is disputed, see below. Claude also 4 / 5 | **Too few photos to call; promising** |
 | Cost per 100 items | stated | **≈ $0.025** (1,796 input + 143 output tokens per item at $0.10 / $0.50 per million) | Negligible |
 
 The 3 failed cloud calls were a spike bug, not the model: the reply limit (300 tokens) cut the JSON off. The other "reply had no text" case is likely the same cause.
@@ -29,6 +30,22 @@ The 3 failed cloud calls were a spike bug, not the model: the reply limit (300 t
 
 **The catalogue has a gap.** 11 of 50 items (22%) fitted no category. Four of them were **audio equipment**: an amplifier, Klipsch and Sonos speakers, and an Onkyo receiver. The rest were one-offs (a cooler, a fire pit). The most frequent real categories in this home were dresser (6), refrigerator (5) and TV (3), then sofa, armchair, bed frame, desktop PC and power tool (2 each).
 
+## Serial plates (follow-up, 5 photos)
+
+| Item | Typed by owner | On-device OCR read | Claude read |
+|---|---|---|---|
+| Whirlpool refrigerator | UX2406452 | ✓ | ✓ (+ model WZF34X20DW01) |
+| Maytag refrigerator | 50361969JG | ✓ | ✓ (+ model ASD2625KEW) |
+| Samsung TV | 06LD3CFJ900371V | ✓ | ✓ (+ model UN40MU6300F) |
+| VEVOR air conditioner | 260530765650033 | ✓ | ✓ (+ model OL-BA015E-9.5HD) |
+| Acer laptop | UN431SIPZ3412011FE0700 | UN43**7**SIP**2**3412011FE0700 | UN43**151**P**2**3412011FE0700 |
+
+On the laptop, all three readings differ in the same few characters: 1 / 7 / I and Z / 2. That's the classic serial-plate confusion, and the typed value may itself be the one that's wrong. Where OCR and Claude **agreed** (4 times), they were right every time. That suggests a simple product rule: **when the on-device reading and the cloud reading agree, pre-fill the serial; when they disagree, show both and ask the user to check the sticker.** That is the "never present a guess as fact" rule from ROADMAP §4.3, applied.
+
+From the sticker photo alone, Claude also got the **category** right 5 of 5 times (both refrigerators included), and ML Kit 0 of 5. The roadmap's "now photograph the sticker" step helps the category as well as the serial. Replies ran up to 395 tokens, which confirms the old 300-token limit was the cause of the earlier failures.
+
+Five photos are too few to prove a 90% rate. They are enough to show OCR is the right tool for serials, and Phase 3 should keep measuring it on real use.
+
 ## Recommendation: three decisions for the owner
 
 1. **Tier-2 provider: Claude Haiku 5.5.** It meets the bar on its own. (Gemini was not tested; there is no need unless price or terms change.)
@@ -37,7 +54,7 @@ The 3 failed cloud calls were a spike bug, not the model: the reply limit (300 t
 
 ## Before Phase 0 is closed
 
-- Reply limit raised from 300 to 1,024 tokens in spike v0.0.3, so failed calls don't count against the model in the serial test.
-- **Run the serial-plate test:** about 10 label or sticker photos of appliances and electronics, with the true serial typed in. This is the one exit criterion not measured yet.
+- ~~Reply limit~~: raised to 1,024 tokens in v0.0.3; no failures in the follow-up.
+- ~~Serial-plate test~~: done with 5 photos (above). The owner to check the laptop sticker and say which reading was right.
 - Look at the two refrigerator photos the cloud got wrong, to tell whether it was the photo (a close-up, or the inside) or the model.
 - Then delete `spike/` (and its debug key), as planned.
