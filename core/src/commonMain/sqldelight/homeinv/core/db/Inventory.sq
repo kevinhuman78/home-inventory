@@ -1,0 +1,173 @@
+-- Schema version 1 (Phase 1). ROADMAP §5.
+-- Rules kept here: room totals are computed, never stored; every field value
+-- carries its source; everything is soft-deleted for 30 days (deleted_at).
+-- Times are epoch milliseconds. Money lives in field_value as integer minor units.
+
+CREATE TABLE room (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    icon TEXT,
+    cover_photo_path TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    archived INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE TABLE item (
+    id TEXT NOT NULL PRIMARY KEY,
+    room_id TEXT NOT NULL,
+    category_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX item_room ON item(room_id);
+
+CREATE TABLE field_value (
+    item_id TEXT NOT NULL,
+    field_key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    source TEXT NOT NULL,
+    PRIMARY KEY (item_id, field_key)
+);
+
+CREATE TABLE item_photo (
+    id TEXT NOT NULL PRIMARY KEY,
+    item_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    path TEXT NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    captured_at INTEGER NOT NULL
+);
+
+CREATE INDEX item_photo_item ON item_photo(item_id);
+
+-- The installed category catalogue (Appendix B.8): the current one plus one
+-- previous version for rollback.
+CREATE TABLE catalogue (
+    content_version TEXT NOT NULL PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    json TEXT NOT NULL,
+    installed_at INTEGER NOT NULL
+);
+
+-- Rooms --------------------------------------------------------------------
+
+activeRooms:
+SELECT * FROM room WHERE deleted_at IS NULL AND archived = 0 ORDER BY sort_order, created_at;
+
+allLiveRooms:
+SELECT * FROM room WHERE deleted_at IS NULL ORDER BY sort_order, created_at;
+
+roomById:
+SELECT * FROM room WHERE id = ?;
+
+maxRoomSortOrder:
+SELECT COALESCE(MAX(sort_order), -1) FROM room WHERE deleted_at IS NULL;
+
+insertRoom:
+INSERT INTO room (id, name, icon, cover_photo_path, sort_order, archived, created_at, updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL);
+
+renameRoom:
+UPDATE room SET name = ?, updated_at = ? WHERE id = ?;
+
+setRoomArchived:
+UPDATE room SET archived = ?, updated_at = ? WHERE id = ?;
+
+setRoomSortOrder:
+UPDATE room SET sort_order = ?, updated_at = ? WHERE id = ?;
+
+softDeleteRoom:
+UPDATE room SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+restoreRoom:
+UPDATE room SET deleted_at = NULL, updated_at = ? WHERE id = ?;
+
+-- Items --------------------------------------------------------------------
+
+itemsInRoom:
+SELECT * FROM item WHERE room_id = ? AND deleted_at IS NULL ORDER BY created_at;
+
+allLiveItems:
+SELECT * FROM item WHERE deleted_at IS NULL ORDER BY created_at;
+
+itemById:
+SELECT * FROM item WHERE id = ?;
+
+countLiveItemsInRoom:
+SELECT COUNT(*) FROM item WHERE room_id = ? AND deleted_at IS NULL;
+
+insertItem:
+INSERT INTO item (id, room_id, category_key, name, status, created_at, updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, NULL);
+
+updateItemHeader:
+UPDATE item SET room_id = ?, category_key = ?, name = ?, status = ?, updated_at = ? WHERE id = ?;
+
+moveItemsToRoom:
+UPDATE item SET room_id = :toRoom, updated_at = :now WHERE room_id = :fromRoom AND deleted_at IS NULL;
+
+softDeleteItem:
+UPDATE item SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+softDeleteItemsInRoom:
+UPDATE item SET deleted_at = :now, updated_at = :now WHERE room_id = :roomId AND deleted_at IS NULL;
+
+restoreItem:
+UPDATE item SET deleted_at = NULL, updated_at = ? WHERE id = ?;
+
+-- Field values and photos ----------------------------------------------------
+
+valuesForItem:
+SELECT * FROM field_value WHERE item_id = ?;
+
+upsertValue:
+INSERT OR REPLACE INTO field_value (item_id, field_key, value, source) VALUES (?, ?, ?, ?);
+
+deleteValuesForItem:
+DELETE FROM field_value WHERE item_id = ?;
+
+photosForItem:
+SELECT * FROM item_photo WHERE item_id = ? ORDER BY captured_at;
+
+insertPhoto:
+INSERT INTO item_photo (id, item_id, role, path, width, height, captured_at) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deletePhoto:
+DELETE FROM item_photo WHERE id = ?;
+
+-- Purge: hard-delete what was soft-deleted before :cutoff (30-day rule) ------
+
+purgeValues:
+DELETE FROM field_value WHERE item_id IN (SELECT id FROM item WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff);
+
+purgePhotoRowsReturningPaths:
+SELECT path FROM item_photo WHERE item_id IN (SELECT id FROM item WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff);
+
+purgePhotos:
+DELETE FROM item_photo WHERE item_id IN (SELECT id FROM item WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff);
+
+purgeItems:
+DELETE FROM item WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+purgeRooms:
+DELETE FROM room WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff
+  AND id NOT IN (SELECT room_id FROM item);
+
+-- Catalogue ------------------------------------------------------------------
+
+installedCatalogues:
+SELECT * FROM catalogue ORDER BY installed_at DESC;
+
+insertCatalogue:
+INSERT OR REPLACE INTO catalogue (content_version, schema_version, json, installed_at) VALUES (?, ?, ?, ?);
+
+deleteCatalogue:
+DELETE FROM catalogue WHERE content_version = ?;

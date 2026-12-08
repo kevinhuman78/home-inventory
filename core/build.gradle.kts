@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -31,9 +32,23 @@ kotlin {
             // Runtime only: parsing is hand-mapped from JsonElement so a newer
             // catalogue with unknown keys cannot crash an older app.
             implementation(libs.kotlinx.serialization.json)
+            // api: the repository takes an SqlDriver, which platform code supplies.
+            api(libs.sqldelight.runtime)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+        jvmTest.dependencies {
+            implementation(libs.sqldelight.sqlite.driver)
+        }
+    }
+}
+
+/** The on-device database (ROADMAP §5). Schema lives in src/commonMain/sqldelight. */
+sqldelight {
+    databases {
+        create("BeforeTheLossDatabase") {
+            packageName.set("homeinv.core.db")
         }
     }
 }
