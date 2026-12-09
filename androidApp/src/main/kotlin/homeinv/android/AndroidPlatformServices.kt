@@ -18,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
 import homeinv.app.PlatformServices
 import homeinv.core.photos.FilePhotoStore
+import homeinv.core.photos.PhotoQuality
 import homeinv.core.recognize.ImageRef
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -70,7 +70,7 @@ class AndroidPlatformServices(
     private val mainExecutor get() = ContextCompat.getMainExecutor(activity)
 
     @Composable
-    override fun Camera(title: String, shotsSoFar: Int, onPhoto: (ImageRef) -> Unit, onClose: () -> Unit) {
+    override fun Camera(onPhoto: (ImageRef) -> Unit, onClose: () -> Unit, overlay: @Composable () -> Unit) {
         var granted by remember {
             mutableStateOf(ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
         }
@@ -117,19 +117,18 @@ class AndroidPlatformServices(
                 }
             }, mainExecutor)
             onDispose {
-                if (future.isDone) runCatching { future.get().unbindAll() }
+                if (future.isDone) {
+                    try { future.get().unbindAll() } catch (e: Exception) { /* camera already gone */ }
+                }
             }
         }
 
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("$title · $shotsSoFar taken", color = Color.White, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onClose) { Text("Done", color = Color.White) }
-                }
+                // The shared UI: room, counter, retake prompt, "Review now".
+                Box(Modifier.weight(1f)) { overlay() }
                 error?.let { Text(it, color = Color.White) }
-                Box(Modifier.weight(1f))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Button(
                         enabled = !busy,
@@ -137,7 +136,7 @@ class AndroidPlatformServices(
                             busy = true
                             takePhoto(imageCapture, onDone = { ref ->
                                 busy = false
-                                if (ref != null) onPhoto(ref) else error = "That photo could not be saved. Try again."
+                                if (ref != null) { error = null; onPhoto(ref) } else error = "That photo could not be saved. Try again."
                             })
                         },
                         shape = CircleShape,
@@ -176,23 +175,52 @@ class AndroidPlatformServices(
         val (width, height) = if (rotation == 90 || rotation == 270) bounds.outHeight to bounds.outWidth else bounds.outWidth to bounds.outHeight
 
         val thumbFile = store.resolve(store.thumbnailPathFor(path))
-        if (!thumbFile.exists()) {
+        val thumb: Bitmap? = if (thumbFile.exists()) {
+            BitmapFactory.decodeFile(thumbFile.absolutePath)
+        } else {
             var sample = 1
             while (bounds.outWidth / (sample * 2) >= THUMB_PX && bounds.outHeight / (sample * 2) >= THUMB_PX) sample *= 2
             val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            if (decoded != null) {
-                val upright = if (rotation != 0) {
-                    Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
-                } else {
-                    decoded
-                }
+            decoded?.let { upright(it, rotation) }?.also { upright ->
                 val out = ByteArrayOutputStream()
                 upright.compress(Bitmap.CompressFormat.JPEG, 80, out)
                 thumbFile.parentFile?.mkdirs()
                 thumbFile.writeBytes(out.toByteArray())
             }
         }
-        return ImageRef(localPath = path, widthPx = width, heightPx = height)
+        val quality = thumb?.let { measure(it) }
+        return ImageRef(localPath = path, widthPx = width, heightPx = height, quality = quality)
+    }
+
+    /** Brightness and sharpness of the small upright copy (a few milliseconds). */
+    private fun measure(bitmap: Bitmap): PhotoQuality? = try {
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        PhotoQuality.measure(PhotoQuality.lumaFromArgb(pixels), w, h)
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun upright(bitmap: Bitmap, rotation: Int): Bitmap =
+        if (rotation == 0) bitmap
+        else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
+
+    override fun displayImage(path: String, maxPx: Int): ImageBitmap? {
+        return try {
+            val file = store.resolve(path)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            val longest = maxOf(bounds.outWidth, bounds.outHeight)
+            if (longest <= 0) return null
+            var sample = 1
+            while (longest / (sample * 2) >= maxPx) sample *= 2
+            val decoded = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+            upright(decoded, ExifInterface(file.absolutePath).rotationDegrees).asImageBitmap()
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override fun thumbnail(path: String): ImageBitmap? = runCatching {

@@ -12,13 +12,24 @@ import homeinv.core.recognize.ImageRef
 interface PlatformServices {
 
     /**
-     * A full-screen camera. Each shot is saved before [onPhoto] is called with
-     * its stored, relative path. The camera stays open until [onClose], so
-     * several items can be photographed in a row.
+     * A full-screen viewfinder with a shutter. Each shot is saved (and its
+     * quality measured, where the platform can) before [onPhoto] is called.
+     * The camera stays open until the shared UI navigates away, so several
+     * items can be photographed in a row.
+     *
+     * [overlay] is the shared UI drawn over the viewfinder, above the shutter:
+     * the room, the counter, the retake prompt, "Review now". [onClose] is only
+     * for platform screens such as a refused camera permission.
      */
     @Composable
-    fun Camera(title: String, shotsSoFar: Int, onPhoto: (ImageRef) -> Unit, onClose: () -> Unit)
+    fun Camera(onPhoto: (ImageRef) -> Unit, onClose: () -> Unit, overlay: @Composable () -> Unit)
 
-    /** A small display copy of a stored photo, or null if it can't be read. */
+    /** A small display copy of a stored photo, or null if it can't be read. Fast. */
     fun thumbnail(path: String): ImageBitmap?
+
+    /**
+     * A larger, upright copy (longest side about [maxPx]) for the review card.
+     * Can take tens of milliseconds: call it off the main thread.
+     */
+    fun displayImage(path: String, maxPx: Int): ImageBitmap?
 }

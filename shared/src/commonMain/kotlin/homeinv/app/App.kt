@@ -56,8 +56,8 @@ import homeinv.core.model.Room
 import homeinv.core.model.ValueSource
 
 /**
- * Shared UI for Android and iOS (Phase 1): rooms and items, created and edited
- * by hand, stored on the device. The camera arrives in Phase 1c; forms driven
+ * Shared UI for Android and iOS: rooms, the walk-the-room capture session, the
+ * review card stack, all items with search, and the item editor. Forms driven
  * by the category templates and recognition arrive in Phase 3.
  */
 @Composable
@@ -67,19 +67,17 @@ fun App(state: InventoryState, platform: PlatformServices) {
             val current = state.screen
             if (current is Screen.Camera) {
                 // Full screen, edge to edge: the camera handles its own insets.
-                val roomName = state.room(current.roomId)?.name ?: ""
-                val title = if (current.itemId == null) roomName else
-                    (if (current.role == PhotoRole.LABEL) "Label photo · " else "Photo · ") + (state.item(current.itemId)?.name ?: "")
                 platform.Camera(
-                    title = title,
-                    shotsSoFar = state.shotsThisSession,
                     onPhoto = { state.photoTaken(it) },
                     onClose = { state.closeCamera() },
+                    overlay = { CaptureOverlay(state, current) },
                 )
             } else Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 when (val screen = state.screen) {
                     Screen.Rooms -> RoomsScreen(state)
+                    Screen.AllItems -> AllItemsScreen(state, platform)
                     is Screen.Camera -> Unit
+                    is Screen.Review -> ReviewScreen(state, platform, screen)
                     is Screen.RoomDetail -> {
                         val room = state.room(screen.roomId)
                         if (room != null) {
@@ -89,7 +87,7 @@ fun App(state: InventoryState, platform: PlatformServices) {
                             LaunchedEffect(screen) { state.screen = Screen.Rooms }
                         }
                     }
-                    is Screen.EditItem -> ItemEditor(state, platform, screen.roomId, screen.itemId?.let { state.item(it) })
+                    is Screen.EditItem -> ItemEditor(state, platform, screen, screen.itemId?.let { state.item(it) })
                 }
             }
         }
@@ -110,7 +108,32 @@ private fun RoomsScreen(state: InventoryState) {
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text("Add room") }
+        val drafts = state.allDrafts()
+        val last = state.lastRoom
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (last != null) {
+                Button(onClick = { state.openCamera(last.id) }, modifier = Modifier.fillMaxWidth()) { Text("Continue capturing in ${last.name}") }
+            }
+            if (drafts.isNotEmpty()) {
+                OutlinedButton(onClick = { state.openReview(drafts, Screen.Rooms) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Review ${drafts.size} item${if (drafts.size == 1) "" else "s"} that need it")
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { adding = true }, modifier = Modifier.weight(1f)) { Text("Add room") }
+                OutlinedButton(
+                    enabled = state.rooms.isNotEmpty(),
+                    onClick = {
+                        val roomId = (last ?: state.rooms.first()).id
+                        state.screen = Screen.EditItem(roomId, null, returnTo = Screen.Rooms)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text("New item") }
+            }
+            OutlinedButton(enabled = state.items.isNotEmpty(), onClick = { state.screen = Screen.AllItems }, modifier = Modifier.fillMaxWidth()) {
+                Text("All items and search")
+            }
+        }
         Spacer(Modifier.height(12.dp))
         if (state.rooms.isEmpty()) {
             Text("No rooms yet. Add your first room to start.", style = MaterialTheme.typography.bodyMedium)
@@ -125,7 +148,11 @@ private fun RoomsScreen(state: InventoryState) {
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(room.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${state.itemsIn(room.id).size} items", style = MaterialTheme.typography.bodySmall)
+                            val toReview = state.draftsIn(room.id).size
+                            Text(
+                                "${state.itemsIn(room.id).size} items" + if (toReview > 0) " · $toReview to review" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                         Text((totals[room.id] ?: Money.ZERO).formatted(), style = MaterialTheme.typography.titleMedium)
                     }
@@ -207,6 +234,12 @@ private fun RoomScreen(state: InventoryState, platform: PlatformServices, room: 
         Button(onClick = { state.openCamera(room.id) }, modifier = Modifier.fillMaxWidth()) {
             Text("Capture items")
         }
+        val roomDrafts = state.draftsIn(room.id)
+        if (roomDrafts.isNotEmpty()) {
+            OutlinedButton(onClick = { state.openReview(roomDrafts, Screen.RoomDetail(room.id)) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Review ${roomDrafts.size} item${if (roomDrafts.size == 1) "" else "s"}")
+            }
+        }
         OutlinedButton(onClick = { state.screen = Screen.EditItem(room.id, null) }, modifier = Modifier.fillMaxWidth()) {
             Text("Add item by hand")
         }
@@ -285,10 +318,11 @@ private fun RoomScreen(state: InventoryState, platform: PlatformServices, room: 
 // Items ---------------------------------------------------------------------
 
 @Composable
-private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId: String, item: Item?) {
+private fun ItemEditor(state: InventoryState, platform: PlatformServices, screen: Screen.EditItem, item: Item?) {
+    val roomId = screen.roomId
     var name by remember(item?.id) { mutableStateOf(item?.name ?: "") }
     var categoryKey by remember(item?.id) { mutableStateOf(item?.categoryKey ?: "other") }
-    var value by remember(item?.id) { mutableStateOf(item?.replacementValue()?.let { plain(it) } ?: "") }
+    var value by remember(item?.id) { mutableStateOf(item?.replacementValue()?.let { plainMoney(it) } ?: "") }
     var brand by remember(item?.id) { mutableStateOf(item?.value("brand")?.raw ?: "") }
     var serial by remember(item?.id) { mutableStateOf(item?.value("serial_number")?.raw ?: "") }
     var targetRoom by remember(item?.id) { mutableStateOf(item?.roomId ?: roomId) }
@@ -297,9 +331,30 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId
     var pickingRoom by remember { mutableStateOf(false) }
     val parsedValue = Money.parse(value)
     val valueOk = value.isBlank() || parsedValue != null
+    val leaveTo = screen.returnTo
+
+    fun save(): String = state.saveItem(
+        item = item,
+        roomId = targetRoom,
+        newName = name,
+        newCategory = categoryKey,
+        edit = { base ->
+            applyEdits(base, name, categoryKey, parsedValue, brand, serial).copy(
+                roomId = targetRoom,
+                status = if (confirmed) ItemStatus.CONFIRMED else ItemStatus.DRAFT,
+            )
+        },
+    )
 
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TextButton(onClick = { state.screen = Screen.RoomDetail(roomId) }) { Text("< ${state.room(roomId)?.name ?: "Back"}") }
+        TextButton(onClick = { state.back() }) {
+            Text("< " + when (leaveTo) {
+                Screen.Rooms -> "Rooms"
+                Screen.AllItems -> "All items"
+                is Screen.Review -> "Review"
+                else -> state.room(roomId)?.name ?: "Back"
+            })
+        }
         Text(if (item == null) "New item" else "Edit item", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
 
         if (item != null) {
@@ -309,14 +364,14 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId
                 items(item.photos, key = { it.id }) { photo ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         PhotoThumb(platform, photo.path, 96)
-                        Text(photo.role.slug, style = MaterialTheme.typography.labelSmall)
+                        Text(roleCaption(photo.role), style = MaterialTheme.typography.labelSmall)
                         TextButton(onClick = { state.deletePhoto(photo.id) }) { Text("Remove") }
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { state.openCamera(roomId, item.id, PhotoRole.FRONT) }) { Text("Add photo") }
-                OutlinedButton(onClick = { state.openCamera(roomId, item.id, PhotoRole.LABEL) }) { Text("Add label photo") }
+                OutlinedButton(onClick = { state.openCamera(item.roomId, item.id, PhotoRole.FRONT) }) { Text("Add photo") }
+                OutlinedButton(onClick = { state.openCamera(item.roomId, item.id, PhotoRole.LABEL) }) { Text("Add label photo") }
             }
             HorizontalDivider()
         }
@@ -343,57 +398,30 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId
             Switch(checked = confirmed, onCheckedChange = { confirmed = it })
         }
 
-        Button(
-            enabled = valueOk,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = {
-                state.saveItem(
-                    item = item,
-                    roomId = targetRoom,
-                    newName = name,
-                    newCategory = categoryKey,
-                    edit = { base ->
-                        val values = base.values.toMutableMap()
-                        values.setOrRemove("replacement_value", parsedValue?.minorUnits?.toString(), base.values["replacement_value"])
-                        values.setOrRemove("brand", brand.trim(), base.values["brand"])
-                        values.setOrRemove("serial_number", serial.trim().uppercase(), base.values["serial_number"])
-                        base.copy(
-                            roomId = targetRoom,
-                            name = name,
-                            categoryKey = categoryKey,
-                            values = values,
-                            status = if (confirmed) ItemStatus.CONFIRMED else ItemStatus.DRAFT,
-                        )
-                    },
-                )
-                state.screen = Screen.RoomDetail(targetRoom)
-            },
-        ) { Text("Save") }
-
-        if (item != null) {
+        if (item == null) {
+            // Journey B: create the item, then photograph it.
+            Button(enabled = valueOk && name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+                val id = save()
+                state.openCamera(targetRoom, id, PhotoRole.FRONT)
+            }) { Text("Save and take a photo") }
+            OutlinedButton(enabled = valueOk, modifier = Modifier.fillMaxWidth(), onClick = {
+                save()
+                state.screen = leaveTo ?: Screen.RoomDetail(targetRoom)
+            }) { Text("Save without a photo") }
+        } else {
+            Button(enabled = valueOk, modifier = Modifier.fillMaxWidth(), onClick = {
+                save()
+                state.screen = leaveTo ?: Screen.RoomDetail(targetRoom)
+            }) { Text("Save") }
             HorizontalDivider()
-            TextButton(onClick = { state.deleteItem(item.id); state.screen = Screen.RoomDetail(roomId) }) {
+            TextButton(onClick = { state.deleteItem(item.id); state.screen = leaveTo ?: Screen.RoomDetail(roomId) }) {
                 Text("Delete item (recoverable for 30 days)")
             }
         }
     }
 
     if (pickingCategory) {
-        AlertDialog(
-            onDismissRequest = { pickingCategory = false },
-            title = { Text("What is it?") },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                    items(state.catalog.templates.filterNot { it.deprecated }) { template ->
-                        Text(
-                            template.displayName,
-                            Modifier.fillMaxWidth().clickable { categoryKey = template.key; pickingCategory = false }.padding(vertical = 12.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { pickingCategory = false }) { Text("Cancel") } },
-        )
+        CategoryPicker(state, onPick = { categoryKey = it; pickingCategory = false }, onDismiss = { pickingCategory = false })
     }
 
     if (pickingRoom) {
@@ -413,6 +441,79 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, roomId
 }
 
 @Composable
+internal fun CategoryPicker(state: InventoryState, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("What is it?") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                items(state.catalog.templates.filterNot { it.deprecated }) { template ->
+                    Text(
+                        template.displayName,
+                        Modifier.fillMaxWidth().clickable { onPick(template.key) }.padding(vertical = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+// All items ------------------------------------------------------------------
+
+@Composable
+private fun AllItemsScreen(state: InventoryState, platform: PlatformServices) {
+    val results = state.searchResults()
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        TextButton(onClick = { state.screen = Screen.Rooms }) { Text("< Rooms") }
+        Text("All items", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = { state.searchQuery = it },
+            label = { Text("Search name, brand, serial, room…") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Only items that need review", Modifier.weight(1f))
+            Switch(checked = state.onlyDrafts, onCheckedChange = { state.onlyDrafts = it })
+        }
+        Text(
+            "${results.size} of ${state.items.size} items · ${InventorySummary.total(results).formatted()}",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        val drafts = results.filter { it.status == ItemStatus.DRAFT }
+        if (drafts.isNotEmpty()) {
+            OutlinedButton(onClick = { state.openReview(drafts, Screen.AllItems) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Review ${drafts.size} of these")
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(results, key = { it.id }) { item ->
+                Card(Modifier.fillMaxWidth().clickable { state.screen = Screen.EditItem(item.roomId, item.id, returnTo = Screen.AllItems) }) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        item.photos.firstOrNull()?.let { photo ->
+                            PhotoThumb(platform, photo.path, 48)
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(item.name, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                (state.room(item.roomId)?.name ?: "") + " · " + state.categoryName(item.categoryKey) +
+                                    if (item.status == ItemStatus.DRAFT) " · needs review" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        Text(item.replacementValue()?.formatted() ?: "—", style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun PhotoThumb(platform: PlatformServices, path: String, sizeDp: Int) {
     val bitmap = remember(path) { platform.thumbnail(path) }
     val modifier = Modifier.size(sizeDp.dp).clip(RoundedCornerShape(8.dp))
@@ -421,6 +522,15 @@ private fun PhotoThumb(platform: PlatformServices, path: String, sizeDp: Int) {
     } else {
         Box(modifier, contentAlignment = Alignment.Center) { Text("photo", style = MaterialTheme.typography.labelSmall) }
     }
+}
+
+/** The fields the review card and the editor share, applied to [base]. */
+internal fun applyEdits(base: Item, name: String, categoryKey: String, value: Money?, brand: String, serial: String): Item {
+    val values = base.values.toMutableMap()
+    values.setOrRemove("replacement_value", value?.minorUnits?.toString(), base.values["replacement_value"])
+    values.setOrRemove("brand", brand.trim(), base.values["brand"])
+    values.setOrRemove("serial_number", serial.trim().uppercase(), base.values["serial_number"])
+    return base.copy(name = name.ifBlank { base.name }, categoryKey = categoryKey, values = values)
 }
 
 /**
@@ -436,7 +546,7 @@ private fun MutableMap<String, FieldValue>.setOrRemove(key: String, raw: String?
 }
 
 /** 123456 minor units → "1234.56" for editing (no currency sign, no grouping). */
-private fun plain(money: Money): String {
+internal fun plainMoney(money: Money): String {
     val cents = money.minorUnits % 100
     return "${money.minorUnits / 100}.${cents.toString().padStart(2, '0')}"
 }

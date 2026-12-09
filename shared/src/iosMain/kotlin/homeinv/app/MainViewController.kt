@@ -39,7 +39,7 @@ fun MainViewController(): UIViewController {
  */
 private object IosPlatformServices : PlatformServices {
     @Composable
-    override fun Camera(title: String, shotsSoFar: Int, onPhoto: (ImageRef) -> Unit, onClose: () -> Unit) {
+    override fun Camera(onPhoto: (ImageRef) -> Unit, onClose: () -> Unit, overlay: @Composable () -> Unit) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -51,4 +51,6 @@ private object IosPlatformServices : PlatformServices {
     }
 
     override fun thumbnail(path: String): ImageBitmap? = null
+
+    override fun displayImage(path: String, maxPx: Int): ImageBitmap? = null
 }
