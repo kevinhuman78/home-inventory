@@ -2,7 +2,7 @@
 
 **App name:** BeforeTheLoss (decided 8 Dec 2026, see §12)  
 **Platform:** one codebase, both stores — Kotlin Multiplatform with Compose Multiplatform  
-**Status:** Phase 0 done (`docs/phase0-decision.md`); Phase 1 partly built (see §7)  
+**Status:** Phase 0 done (`docs/phase0-decision.md`); Phase 1 done on Android, iOS unbuilt (see §7)  
 **Last updated:** 8 December 2026, revised after Phase 0. The changes are §4 (the cloud model now decides the category), §6, §7, §8, §9, §12 and Appendix B (32 categories).
 
 ## 1. The product in one paragraph
@@ -276,7 +276,7 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 ### Where this plan stands today
 
-Phase 0 is done (above). Phase 1 is partly built. `core` compiles and its 11 unit tests pass. `:core:catalogCheck` validates the real catalogue (32 categories plus "Other") against the same rules as the Python gate. CI on GitHub runs both, plus an Android debug build, on every push. The app has been launched on an Android emulator: rooms list, capture stub and confirm all respond. The database, the camera and every screen past a skeleton are still stubs. It has not been built for iOS, which needs a Mac (§6, and the README for the exact verified/unverified split).
+Phase 0 is done (above). Phase 1 is done on Android: the on-device database, rooms and items, and CameraX capture with photo storage all passed on the owner's Galaxy S22, including surviving a force-stop (v0.3.0). CI runs 25 core tests, both catalogue gates and an Android debug build on every push. It has not been built for iOS, which needs a Mac, so Phase 1's exit criterion (which includes an iOS simulator) is not yet fully met (§6, and the README for the exact verified/unverified split).
 
 ## 8. Timeline at a glance
 
