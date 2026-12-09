@@ -45,7 +45,7 @@ internal fun CaptureOverlay(state: InventoryState, cam: Screen.Camera) {
         Row(panel.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (itemMode) {
-                    val item = cam.itemId?.let { state.item(it) }
+                    val item = state.item(cam.itemId)
                     Column {
                         Text(roleCaption(cam.role) + " · " + (item?.name ?: ""), color = Color.White, fontWeight = FontWeight.SemiBold)
                         if (cam.role == PhotoRole.LABEL) {
