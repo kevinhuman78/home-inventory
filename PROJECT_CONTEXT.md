@@ -87,6 +87,7 @@ Note on file names in this project: docs written by Claude without a folder land
 21. Owner tested v0.2.0 on his S22: data survived a force-stop (Phase 1's Android persistence check passed on a real phone). He asked for repeat rooms; v0.2.1 numbers them (Bedroom 2, Bedroom 3), keeping the existing spelling.
 22. Owner asked about a landing page; decided it waits for Phase 5 onboarding (its content depends on deferred decisions #1/#2). Phase 1c built: CameraX capture and content-addressed photo storage on Android (v0.3.0); iOS camera is a placeholder.
 23. Owner tested v0.3.0 on his S22: photos came out upright and survived a force-stop. Android half of Phase 1 done. Photo captions show the raw role ("front").
+24. Owner shared an outside suggestion on insurance-grade export and asked for only the valuable, low-risk parts. ROADMAP updated: Phase 2 blur/brightness check at the shutter; Phase 3 label-photo readability check; Phase 4 adjuster .xlsx (not claimed XactContents-compatible — no published template found), sub-limit summary with user-entered limits (needs a firearms category), dated snapshot with a package fingerprint. Computed actual cash value stays post-v1 (needs sourced depreciation tables). Moving and probate products left for decision #1.
 
 ## Suggested next steps, in order
 

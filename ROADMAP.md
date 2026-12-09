@@ -244,7 +244,7 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Goal:** the flow that defines the product, built once and shipped twice.
 
-**Build:** continuous capture mode with an explicit session; room inheritance; the draft queue; the swipeable review card stack; the needs-review list; item-first add with a room picker; per-room and whole-home totals; search and the all-items list. Everything here is Compose, so it is written on one platform and true on the other — the first place the one-codebase plan pays for itself.
+**Build:** continuous capture mode with an explicit session; room inheritance; the draft queue; the swipeable review card stack; the needs-review list; item-first add with a room picker; per-room and whole-home totals; search and the all-items list; a blur and brightness check right after the shutter, so a bad photo is retaken while the item is still in front of you (pixel statistics only, no recognition). Everything here is Compose, so it is written on one platform and true on the other — the first place the one-codebase plan pays for itself.
 
 **Exit criteria:** photograph and confirm a 15-item living room **in under 4 minutes, typing the room zero times**, on both an Android device and an iOS simulator. This is the go/no-go milestone; if it does not feel fast here, fix it before adding recognition.
 
@@ -252,7 +252,7 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Goal:** the camera does the typing. A week longer than a single-platform estimate, because ML Kit's iOS bindings and the second camera pipeline need real device testing rather than a compile check.
 
-**Build:** the cloud proxy and the Claude Haiku 5.5 call with per-category JSON schemas (the category decision); on-device text recognition for brand, model, serial and receipt dates; the OCR-vs-cloud cross-check for serial and model numbers; the offline queue with *"category pending"* and later classification; the 32 catalogue templates driving the forms; confidence indicators; correction logging; the label-photo prompt for high-value categories; the per-user monthly cap; and value-band estimates.
+**Build:** the cloud proxy and the Claude Haiku 5.5 call with per-category JSON schemas (the category decision); on-device text recognition for brand, model, serial and receipt dates; the OCR-vs-cloud cross-check for serial and model numbers; the offline queue with *"category pending"* and later classification; the 32 catalogue templates driving the forms; confidence indicators; correction logging; the label-photo prompt for high-value categories; a readability check on label photos (if on-device text recognition finds no text on a serial plate, ask for a retake before the camera closes, so a useless serial photo is never discovered at claim time); the per-user monthly cap; and value-band estimates.
 
 **Exit criteria:** at least 80% of categories right and at least 70% of fields pre-filled on a fresh 30-item room, on both platforms; serial plates read correctly on at least 90% of well-lit label photos, measured on at least 20; zero values committed without user confirmation; measured cost per full inventory within budget; and a catalogue change proven to reach both installs without an app release.
 
@@ -260,9 +260,9 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Goal:** turn the list into something that survives an insurance conversation.
 
-**Build:** multiple photos per item with roles (front, label, receipt, detail); receipt capture; the claim-package PDF, laid out from shared data and rendered per platform; CSV export; share and save; and the encrypted backup archive with its restore flow. The backup prompt after the first completed room is not optional polish — it is the feature that keeps the inventory alive when the phone it lives on does not.
+**Build:** multiple photos per item with roles (front, label, receipt, detail); receipt capture; the claim-package PDF, laid out from shared data and rendered per platform; an **adjuster spreadsheet (.xlsx)**, one row per item: room, description, brand, model, serial, quantity, purchase date, price paid, replacement cost, age, condition, receipt yes/no — adjusters work in Excel, and Xactware's XactContents imports policyholder inventories from Excel, but no published column template was found (Dec 2026), so call it adjuster-friendly, not XactContents-compatible, until a real import confirms it; CSV export; a **sub-limit summary** — category totals against the policy's special limits (the user enters their own limits; New York's regulator lists typical theft limits of \$1,500 for jewelry and watches and \$2,500 each for silverware and guns as examples), phrased as "above your limit — ask your agent about scheduling", never as advice; a firearms category is needed for it; a **dated snapshot** — every export carries its creation time and a SHA-256 fingerprint of the package, and the backup prompt suggests emailing it to yourself as outside proof the items existed before the loss; share and save; and the encrypted backup archive with its restore flow. The backup prompt after the first completed room is not optional polish — it is the feature that keeps the inventory alive when the phone it lives on does not.
 
-**Exit criteria:** a generated PDF is legible on a desktop without the app; restoring a backup on a wiped phone reproduces the inventory exactly, photos included; and the same report from Android and iOS shows identical totals.
+**Exit criteria:** a generated PDF is legible on a desktop without the app; the spreadsheet opens in Excel and Google Sheets with one row per item and the same totals as the PDF; restoring a backup on a wiped phone reproduces the inventory exactly, photos included; and the same report from Android and iOS shows identical totals.
 
 ### Phase 5 — Harden and closed beta (3 weeks)
 
@@ -331,7 +331,7 @@ Three notes on this: **never watermark or cripple the exported claim package** �
 2.  **Barcode and QR scanning** — scan a model number or barcode to pull specs and a price with near-zero error. Thematically perfect: the item tells you what it is.
 3.  **Household sharing** — two people inventorying one home, with per-room assignment and conflict-free merge. The most requested feature after v1, and the most expensive: 2–3 weeks plus sync complexity.
 4.  **Annual revaluation reminder** — *"Prices have moved. Review 12 high-value items?"* Turns a one-time purchase into a recurring relationship, and is the natural home for a subscription.
-5.  **Depreciation view** — show purchase price, current depreciated value and replacement value side by side. Adjusters think in these three numbers.
+5.  **Depreciation view** — show purchase price, current depreciated value (actual cash value) and replacement value side by side. Adjusters think in these three numbers. Not in v1: a computed value needs sourced depreciation tables, and an invented one is exactly what gets challenged. Until then the exports carry the inputs an adjuster uses (price paid, purchase date, age, condition, replacement cost), and any later estimate is marked as an estimate.
 6.  **Moving mode** — box labels with QR codes, room-to-room mapping, and a "what's still at the old house" list.
 7.  **Adjuster web view** — a read-only link the user can send to an insurer instead of a PDF attachment, with per-item photos at full resolution.
 8.  **Import from elsewhere** — CSV or a well-known competitor's export, to remove the switching cost.
