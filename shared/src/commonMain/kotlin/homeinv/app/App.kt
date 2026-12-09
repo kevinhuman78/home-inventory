@@ -234,6 +234,10 @@ private fun RoomScreen(state: InventoryState, platform: PlatformServices, room: 
         Button(onClick = { state.openCamera(room.id) }, modifier = Modifier.fillMaxWidth()) {
             Text("Capture items")
         }
+        val pickForRoom = platform.rememberGalleryPicker { photos -> state.importAsNewItems(room.id, photos) }
+        OutlinedButton(onClick = pickForRoom, modifier = Modifier.fillMaxWidth()) {
+            Text("Add from gallery")
+        }
         val roomDrafts = state.draftsIn(room.id)
         if (roomDrafts.isNotEmpty()) {
             OutlinedButton(onClick = { state.openReview(roomDrafts, Screen.RoomDetail(room.id)) }, modifier = Modifier.fillMaxWidth()) {
@@ -332,6 +336,8 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, screen
     val parsedValue = Money.parse(value)
     val valueOk = value.isBlank() || parsedValue != null
     val leaveTo = screen.returnTo
+    val pickPhotos = platform.rememberGalleryPicker { photos -> item?.let { state.importPhotos(it.id, PhotoRole.FRONT, photos) } }
+    val pickReceipts = platform.rememberGalleryPicker { photos -> item?.let { state.importPhotos(it.id, PhotoRole.RECEIPT, photos) } }
 
     fun save(): String = state.saveItem(
         item = item,
@@ -372,6 +378,10 @@ private fun ItemEditor(state: InventoryState, platform: PlatformServices, screen
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { state.openCamera(item.roomId, item.id, PhotoRole.FRONT) }) { Text("Add photo") }
                 OutlinedButton(onClick = { state.openCamera(item.roomId, item.id, PhotoRole.LABEL) }) { Text("Add label photo") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = pickPhotos) { Text("Photo from gallery") }
+                TextButton(onClick = pickReceipts) { Text("Receipt from gallery") }
             }
             HorizontalDivider()
         }

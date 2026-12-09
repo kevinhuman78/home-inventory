@@ -9,6 +9,8 @@ data class ImageRef(
     val heightPx: Int,
     /** Measured right after the shot; null where the platform does not measure it. */
     val quality: homeinv.core.photos.PhotoQuality? = null,
+    /** When the photo was taken, from its metadata. Set for gallery imports; null means "just now". */
+    val takenAtEpochMillis: Long? = null,
 )
 
 /** Three dots beside a field, not a percentage (Appendix B.5). */

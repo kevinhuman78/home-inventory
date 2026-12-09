@@ -50,6 +50,9 @@ private object IosPlatformServices : PlatformServices {
         }
     }
 
+    @Composable
+    override fun rememberGalleryPicker(onPicked: (List<ImageRef>) -> Unit): () -> Unit = {}
+
     override fun thumbnail(path: String): ImageBitmap? = null
 
     override fun displayImage(path: String, maxPx: Int): ImageBitmap? = null

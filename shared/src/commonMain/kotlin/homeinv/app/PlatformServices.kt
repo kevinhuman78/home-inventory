@@ -24,6 +24,14 @@ interface PlatformServices {
     @Composable
     fun Camera(onPhoto: (ImageRef) -> Unit, onClose: () -> Unit, overlay: @Composable () -> Unit)
 
+    /**
+     * Returns a function that opens the system photo picker (several photos at
+     * once, no storage permission needed). Each picked photo is copied into the
+     * app's photo store, then [onPicked] is called once with all of them.
+     */
+    @Composable
+    fun rememberGalleryPicker(onPicked: (List<ImageRef>) -> Unit): () -> Unit
+
     /** A small display copy of a stored photo, or null if it can't be read. Fast. */
     fun thumbnail(path: String): ImageBitmap?
 

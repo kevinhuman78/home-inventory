@@ -172,6 +172,34 @@ class InventoryState(
         else Screen.Review(drafts.map { it.id }, 0, Screen.RoomDetail(current.roomId))
     }
 
+    // Gallery -----------------------------------------------------------------
+
+    /** Photos picked from the gallery for a room: one new draft each, then straight into review. */
+    fun importAsNewItems(roomId: String, photos: List<ImageRef>) {
+        if (photos.isEmpty()) return
+        val ids = mutableListOf<String>()
+        change {
+            photos.forEach { photo ->
+                val draft = repository.addItem(roomId = roomId, name = "New item ${repository.itemCount(roomId) + 1}")
+                addPhotoFrom(draft.id, PhotoRole.FRONT, photo)
+                ids += draft.id
+            }
+        }
+        screen = Screen.Review(ids, 0, Screen.RoomDetail(roomId))
+    }
+
+    /** Photos picked from the gallery for one item, e.g. its receipt. */
+    fun importPhotos(itemId: String, role: PhotoRole, photos: List<ImageRef>) {
+        if (photos.isNotEmpty()) change { photos.forEach { addPhotoFrom(itemId, role, it) } }
+    }
+
+    /** Keeps the date the photo was taken, when its metadata has one: that date is evidence. */
+    private fun addPhotoFrom(itemId: String, role: PhotoRole, photo: ImageRef) {
+        val takenAt = photo.takenAtEpochMillis
+        if (takenAt != null) repository.addPhoto(itemId, role, photo.localPath, photo.widthPx, photo.heightPx, takenAt)
+        else repository.addPhoto(itemId, role, photo.localPath, photo.widthPx, photo.heightPx)
+    }
+
     // Review ------------------------------------------------------------------
 
     fun openReview(items: List<Item>, returnTo: Screen) {

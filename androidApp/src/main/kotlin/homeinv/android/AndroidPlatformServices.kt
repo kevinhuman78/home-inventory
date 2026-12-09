@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -33,6 +34,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +50,7 @@ import homeinv.app.PlatformServices
 import homeinv.core.photos.FilePhotoStore
 import homeinv.core.photos.PhotoQuality
 import homeinv.core.recognize.ImageRef
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.Executors
@@ -165,11 +168,44 @@ class AndroidPlatformServices(
         })
     }
 
-    /** Runs on the worker thread: hash-store the JPEG, then write an upright thumbnail. */
-    private fun storeShot(temp: File): ImageRef {
-        val bytes = temp.readBytes()
+    @Composable
+    override fun rememberGalleryPicker(onPicked: (List<ImageRef>) -> Unit): () -> Unit {
+        val callback = rememberUpdatedState(onPicked)
+        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { uris ->
+            if (uris.isNotEmpty()) {
+                worker.execute {
+                    val refs = uris.mapNotNull { uri ->
+                        try {
+                            activity.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let { storeBytes(it) }
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+                    mainExecutor.execute { callback.value(refs) }
+                }
+            }
+        }
+        return remember(launcher) {
+            {
+                launcher.launch(
+                    PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly).build(),
+                )
+            }
+        }
+    }
+
+    private fun storeShot(temp: File): ImageRef = storeBytes(temp.readBytes())
+
+    /**
+     * Runs on the worker thread: hash-store the photo as it is (originals are
+     * evidence, so they are never re-encoded), then write an upright thumbnail
+     * and measure it.
+     */
+    private fun storeBytes(bytes: ByteArray): ImageRef {
         val path = store.save(bytes)
-        val rotation = ExifInterface(temp.absolutePath).rotationDegrees
+        val exif = ExifInterface(ByteArrayInputStream(bytes))
+        val rotation = exif.rotationDegrees
+        val takenAt = exif.dateTimeOriginal ?: exif.dateTime
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         val (width, height) = if (rotation == 90 || rotation == 270) bounds.outHeight to bounds.outWidth else bounds.outWidth to bounds.outHeight
@@ -189,7 +225,7 @@ class AndroidPlatformServices(
             }
         }
         val quality = thumb?.let { measure(it) }
-        return ImageRef(localPath = path, widthPx = width, heightPx = height, quality = quality)
+        return ImageRef(localPath = path, widthPx = width, heightPx = height, quality = quality, takenAtEpochMillis = takenAt)
     }
 
     /** Brightness and sharpness of the small upright copy (a few milliseconds). */
@@ -231,5 +267,8 @@ class AndroidPlatformServices(
     private companion object {
         /** Thumbnails are decoded to at least this many pixels on the short side. */
         const val THUMB_PX = 320
+
+        /** Most photos one gallery pick can bring in. */
+        const val MAX_PICK = 30
     }
 }
