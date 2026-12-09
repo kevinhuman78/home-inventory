@@ -88,7 +88,7 @@ Then:
 
 ```bash
 # Shared core — needs only a JDK
-./gradlew :core:jvmTest          # 25 tests, incl. the database against real SQLite and the photo store
+./gradlew :core:jvmTest          # 32 tests, incl. the database against real SQLite, the photo store, photo quality and search
 ./gradlew :core:catalogCheck     # parses + validates the real catalogue, exits non-zero on errors
 python3 spec/validate_catalog.py spec/category-templates.v1.json
 
@@ -126,7 +126,7 @@ Run here with JDK 21 and Gradle 9.8.1, using an Android SDK installed from the c
 | Check | Result |
 |---|---|
 | `:core:compileKotlinJvm` | passes |
-| `:core:jvmTest` | **11 tests, 0 failures** |
+| `:core:jvmTest` | **11 tests, 0 failures** at that time (now 32 on CI) |
 | `:core:catalogCheck` | passes, exit 0 — 31 templates, 0 validation errors, 3 expected synonym warnings |
 | `spec/validate_catalog.py` | passes, exit 0 |
 | `:shared:tasks` (configuration) | configures cleanly |
@@ -154,9 +154,9 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 |---|---|
 | 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
 | 1 — Foundation | **Android done**: database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage (v0.3.0) passed on the owner's phone. iOS never built |
-| 2 — Walk-the-room loop | **Skeleton**: rooms, capture stub, review list, totals |
+| 2 — Walk-the-room loop | **2a built (v0.4.0), not yet tried on a phone**: capture session with room switching and a dark/blurry retake prompt, review card stack, needs-review queue, item-first add, all items with search. 2b: the 15-item / 4-minute exit test |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
 | 5–6 | Not started |
 
-Next concrete steps: Phase 2, the walk-the-room loop; build iOS on a Mac (AVFoundation camera and photo store still to write).
+Next concrete steps: try v0.4.0 on a phone, then Phase 2b; build iOS on a Mac (AVFoundation camera and photo store still to write).
