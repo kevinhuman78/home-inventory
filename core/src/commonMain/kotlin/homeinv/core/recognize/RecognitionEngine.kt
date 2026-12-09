@@ -7,6 +7,8 @@ data class ImageRef(
     val localPath: String,
     val widthPx: Int,
     val heightPx: Int,
+    /** Measured right after the shot; null where the platform does not measure it. */
+    val quality: homeinv.core.photos.PhotoQuality? = null,
 )
 
 /** Three dots beside a field, not a percentage (Appendix B.5). */
