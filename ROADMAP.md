@@ -3,7 +3,7 @@
 **App name:** BeforeTheLoss (decided 8 Dec 2026, see §12)  
 **Platform:** one codebase (Kotlin Multiplatform with Compose Multiplatform). **Android launches first; iOS waits until Android shows the market is there** (owner, 9 Dec 2026), with the code kept ready for it  
 **Status:** Phase 0 and Phase 1 done; Phase 2 nearly done (see §7). iOS deferred (§6)  
-**Last updated:** 8 December 2026, revised after Phase 0. The changes are §4 (the cloud model now decides the category), §6, §7, §8, §9, §12 and Appendix B (32 categories).
+**Last updated:** 9 December 2026: Android first, iOS deferred (§6–§8, §12). Revised after Phase 0 on 8 December: §4 (the cloud model now decides the category), §6, §7, §8, §9, §12 and Appendix B (32 categories).
 
 ## 1. The product in one paragraph
 
@@ -240,9 +240,9 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **What it changed:** §4 above. The product is still viable, and the recognition design is now cloud-first for the category.
 
-### Phase 1 — Foundation, both platforms (3 weeks)
+### Phase 1 — Foundation (3 weeks, done)
 
-**Goal:** a trustworthy place to keep data, on both stores, out of one set of code — with the module layout in §6 established and building before any feature work starts.
+**Goal:** a trustworthy place to keep data, out of one set of code that iOS can reuse later — with the module layout in §6 established and building before any feature work starts.
 
 **Build:** the four modules wired and building; SQLDelight schema and first migrations in `core`; shared navigation; room CRUD; manual item CRUD; the catalogue loaded, validated and seeded from the bundled file; camera capture behind `ImageRef` on both platforms (CameraX and AVFoundation); image storage and derivatives; and CI running `:core:jvmTest`, `:core:catalogCheck` and the Python catalogue gate on every push.
 
@@ -250,13 +250,13 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 ### Phase 2 — The walk-the-room loop (3 weeks)
 
-**Goal:** the flow that defines the product, built once and shipped twice.
+**Goal:** the flow that defines the product, built once in shared code so iOS gets it for free later.
 
 **Build:** continuous capture mode with an explicit session; room inheritance; the draft queue; the swipeable review card stack; the needs-review list; item-first add with a room picker; per-room and whole-home totals; search and the all-items list; a blur and brightness check right after the shutter, so a bad photo is retaken while the item is still in front of you (pixel statistics only, no recognition). Everything here is Compose, so it is written on one platform and true on the other — the first place the one-codebase plan pays for itself.
 
 **Exit criteria:** photograph and confirm a 15-item living room **in under 4 minutes, typing the room zero times**, on an Android device. This is the go/no-go milestone; if it does not feel fast here, fix it before adding recognition.
 
-### Phase 3 — Recognition (4 weeks)
+### Phase 3 — Recognition (3 weeks)
 
 **Goal:** the camera does the typing. (Android only now, so the extra week once allowed for ML Kit's iOS bindings moves to the iOS phase.)
 
@@ -292,7 +292,7 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 ### Where this plan stands today
 
-Phase 0 is done (above). Phase 1 is done on Android: the on-device database, rooms and items, and CameraX capture with photo storage all passed on the owner's Galaxy S22, including surviving a force-stop (v0.3.0). CI runs 25 core tests, both catalogue gates and an Android debug build on every push. It has not been built for iOS, which needs a Mac, and iOS is now deferred to its own phase (§6). Phase 2's capture session, review stack, search and gallery import are built; the 2a screens passed on the phone, and gallery import and the 15-item exit test are next (the README has the exact verified/unverified split).
+Phase 0 is done (above). Phase 1 is done on Android: the on-device database, rooms and items, and CameraX capture with photo storage all passed on the owner's Galaxy S22, including surviving a force-stop (v0.3.0). CI runs 32 core tests, both catalogue gates and an Android debug build on every push. It has not been built for iOS, which needs a Mac, and iOS is now deferred to its own phase (§6). Phase 2's capture session, review stack, search and gallery import are built; the 2a screens passed on the phone, and gallery import and the 15-item exit test are next (the README has the exact verified/unverified split).
 
 ## 8. Timeline at a glance
 
@@ -360,6 +360,7 @@ Three notes on this: **never watermark or cripple the exported claim package** �
 | Question | Decision |
 | --- | --- |
 | Kotlin Multiplatform from day one, or Android first? | **One codebase from day one** (§6) |
+| Which store first? | **Google Play only; iOS once Android shows viability**, with the code kept iOS-ready (owner, 9 Dec 2026; §6) |
 | What's the app called? | **BeforeTheLoss** (8 Dec 2026). The owner checked the app stores and the web: available |
 | Who is the first real user? | **The owner**; Phase 0's photos were taken in his home |
 | Tier-2 provider | **Claude Haiku 5.5**, through the app's own proxy (Phase 0) |
