@@ -1,8 +1,8 @@
 # BeforeTheLoss — Product Roadmap
 
 **App name:** BeforeTheLoss (decided 8 Dec 2026, see §12)  
-**Platform:** one codebase, both stores — Kotlin Multiplatform with Compose Multiplatform  
-**Status:** Phase 0 done (`docs/phase0-decision.md`); Phase 1 done on Android, iOS unbuilt (see §7)  
+**Platform:** one codebase (Kotlin Multiplatform with Compose Multiplatform). **Android launches first; iOS waits until Android shows the market is there** (owner, 9 Dec 2026), with the code kept ready for it  
+**Status:** Phase 0 and Phase 1 done; Phase 2 nearly done (see §7). iOS deferred (§6)  
 **Last updated:** 8 December 2026, revised after Phase 0. The changes are §4 (the cloud model now decides the category), §6, §7, §8, §9, §12 and Appendix B (32 categories).
 
 ## 1. The product in one paragraph
@@ -184,6 +184,14 @@ The whole product hinges on one decision: **categories carry the form, not the i
 
 One decision dominates the rest: **one codebase, shipping to both stores from the start.** Android and iOS are built together rather than Android first with a port bolted on later, and that changes more of this plan than any other choice in the document. All the logic — the data model, the category catalogue, value estimation, label matching, totals, export — is written once in Kotlin and runs on both platforms, and so are the screens, in Compose Multiplatform. The trade is real and worth naming: Compose on iOS is not UIKit, so the camera preview, share sheet, file pickers and store billing each need a thin per-platform implementation behind an interface, and you take on Compose's iOS maturity risk. In exchange there is no second UI to build, no second set of form bugs, and no 4–6 week port waiting at the end — and every form fix lands on both stores at once, forever.
 
+**Revised 9 Dec 2026 — Android first, iOS kept ready.** The owner will launch on Google Play only, and build for iOS once the Android app shows there is a market. The one-codebase structure stays exactly as described, because it is what keeps iOS cheap later. Until then, three rules hold:
+
+1. **Everything that can be shared stays in `core` and `shared`.** New logic and screens go in common code; Android-only code is limited to the platform shell (`androidApp`, `PlatformServices`), the same seams iOS will fill.
+2. **The iOS stubs keep pace.** Every change to the `PlatformServices` contract gets a matching placeholder in `iosMain`, so the iOS side is never more than "write the real implementations" away.
+3. **No Android-only dependencies in common code.** A library goes into `commonMain` only if it supports iOS too; otherwise it sits behind an interface.
+
+What is deferred is the iOS work itself — the AVFoundation camera, the iOS photo store and PDF renderer, the privacy manifest, simulator and device testing, App Store Connect — gathered into the **iOS phase** at the end of §7. Phase exit criteria below are now met on Android alone.
+
 | Module | What lives there | Toolchain it needs |
 | --- | --- | --- |
 | `core/` | Pure Kotlin: model, `Money`, catalogue parsing/resolution/validation, `ValueEstimator`, `LabelMatcher`, recognition contracts, totals. No Compose, no Android, no iOS. | A JDK — builds and tests on any machine, including CI |
@@ -238,7 +246,7 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Build:** the four modules wired and building; SQLDelight schema and first migrations in `core`; shared navigation; room CRUD; manual item CRUD; the catalogue loaded, validated and seeded from the bundled file; camera capture behind `ImageRef` on both platforms (CameraX and AVFoundation); image storage and derivatives; and CI running `:core:jvmTest`, `:core:catalogCheck` and the Python catalogue gate on every push.
 
-**Exit criteria:** create a room, add 20 items by hand, force-kill the app, reopen it — everything exactly where it was, on an Android device and an iOS simulator, from the same commit. No recognition yet.
+**Exit criteria:** create a room, add 20 items by hand, force-kill the app, reopen it — everything exactly where it was, on an Android device. No recognition yet. (The iOS-simulator half moved to the iOS phase.)
 
 ### Phase 2 — The walk-the-room loop (3 weeks)
 
@@ -246,15 +254,15 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Build:** continuous capture mode with an explicit session; room inheritance; the draft queue; the swipeable review card stack; the needs-review list; item-first add with a room picker; per-room and whole-home totals; search and the all-items list; a blur and brightness check right after the shutter, so a bad photo is retaken while the item is still in front of you (pixel statistics only, no recognition). Everything here is Compose, so it is written on one platform and true on the other — the first place the one-codebase plan pays for itself.
 
-**Exit criteria:** photograph and confirm a 15-item living room **in under 4 minutes, typing the room zero times**, on both an Android device and an iOS simulator. This is the go/no-go milestone; if it does not feel fast here, fix it before adding recognition.
+**Exit criteria:** photograph and confirm a 15-item living room **in under 4 minutes, typing the room zero times**, on an Android device. This is the go/no-go milestone; if it does not feel fast here, fix it before adding recognition.
 
 ### Phase 3 — Recognition (4 weeks)
 
-**Goal:** the camera does the typing. A week longer than a single-platform estimate, because ML Kit's iOS bindings and the second camera pipeline need real device testing rather than a compile check.
+**Goal:** the camera does the typing. (Android only now, so the extra week once allowed for ML Kit's iOS bindings moves to the iOS phase.)
 
 **Build:** the cloud proxy and the Claude Haiku 5.5 call with per-category JSON schemas (the category decision); on-device text recognition for brand, model, serial and receipt dates; the OCR-vs-cloud cross-check for serial and model numbers; the offline queue with *"category pending"* and later classification; the 32 catalogue templates driving the forms; confidence indicators; correction logging; the label-photo prompt for high-value categories; a readability check on label photos (if on-device text recognition finds no text on a serial plate, ask for a retake before the camera closes, so a useless serial photo is never discovered at claim time); the per-user monthly cap; and value-band estimates.
 
-**Exit criteria:** at least 80% of categories right and at least 70% of fields pre-filled on a fresh 30-item room, on both platforms; serial plates read correctly on at least 90% of well-lit label photos, measured on at least 20; zero values committed without user confirmation; measured cost per full inventory within budget; and a catalogue change proven to reach both installs without an app release.
+**Exit criteria:** at least 80% of categories right and at least 70% of fields pre-filled on a fresh 30-item room, on Android; serial plates read correctly on at least 90% of well-lit label photos, measured on at least 20; zero values committed without user confirmation; measured cost per full inventory within budget; and a catalogue change proven to reach installed apps without an app release.
 
 ### Phase 4 — Evidence and export (2–3 weeks)
 
@@ -262,37 +270,46 @@ Estimates assume one full-time developer. Each phase ends in something demonstra
 
 **Build:** multiple photos per item with roles (front, label, receipt, detail); receipt capture; the claim-package PDF, laid out from shared data and rendered per platform; an **adjuster spreadsheet (.xlsx)**, one row per item: room, description, brand, model, serial, quantity, purchase date, price paid, replacement cost, age, condition, receipt yes/no — adjusters work in Excel, and Xactware's XactContents imports policyholder inventories from Excel, but no published column template was found (Dec 2026), so call it adjuster-friendly, not XactContents-compatible, until a real import confirms it; CSV export; a **sub-limit summary** — category totals against the policy's special limits (the user enters their own limits; New York's regulator lists typical theft limits of \$1,500 for jewelry and watches and \$2,500 each for silverware and guns as examples), phrased as "above your limit — ask your agent about scheduling", never as advice; a firearms category is needed for it; a **dated snapshot** — every export carries its creation time and a SHA-256 fingerprint of the package, and the backup prompt suggests emailing it to yourself as outside proof the items existed before the loss; share and save; and the encrypted backup archive with its restore flow. The backup prompt after the first completed room is not optional polish — it is the feature that keeps the inventory alive when the phone it lives on does not.
 
-**Exit criteria:** a generated PDF is legible on a desktop without the app; the spreadsheet opens in Excel and Google Sheets with one row per item and the same totals as the PDF; restoring a backup on a wiped phone reproduces the inventory exactly, photos included; and the same report from Android and iOS shows identical totals.
+**Exit criteria:** a generated PDF is legible on a desktop without the app; the spreadsheet opens in Excel and Google Sheets with one row per item and the same totals as the PDF; restoring a backup on a wiped phone reproduces the inventory exactly, photos included.
 
 ### Phase 5 — Harden and closed beta (3 weeks)
 
-**Build:** onboarding, empty states, performance work with a 500-item inventory on a low-end Android phone and an older iPhone, accessibility pass, dark theme, both store listings (Play Console and App Store Connect), the privacy policy and iOS privacy manifest, crash reporting, and a closed beta with 10–20 real households spread across both platforms.
+**Build:** onboarding, empty states, performance work with a 500-item inventory on a low-end Android phone, accessibility pass, dark theme, the Play Console listing and Data safety form, the privacy policy, crash reporting, and a closed beta with 10–20 real households on Android.
 
-**Exit criteria:** two weeks of beta with zero data-loss reports; median capture-to-confirm under 5 seconds on mid-range hardware on both platforms; shipping in Play closed testing and TestFlight at the same time.
+**Exit criteria:** two weeks of beta with zero data-loss reports; median capture-to-confirm under 5 seconds on mid-range Android hardware; shipping in Play closed testing.
 
-### Phase 6 — Launch on both stores (1–2 weeks)
+### Phase 6 — Launch on Google Play (1–2 weeks)
 
-**Exit criteria:** production on Google Play and the App Store; crash-free sessions above 99%; a working support inbox and in-app feedback path; and the claim package tried by at least three beta users who used it for a real claim. App Store review is the long pole — budget one rejection for metadata, not for code.
+**Exit criteria:** production on Google Play; crash-free sessions above 99%; a working support inbox and in-app feedback path; and the claim package tried by at least three beta users who used it for a real claim.
+
+### iOS phase — when Android shows viability (about 4 weeks)
+
+**Trigger:** the owner's call, once the Android app shows there is a market (what counts as "viable" is part of open decision #1).
+
+**Build:** a Mac with Xcode; the AVFoundation camera and the iOS photo store behind the existing `PlatformServices` contract; the iOS PDF renderer; ML Kit's iOS text recognition; the camera purpose string and the privacy manifest; App Store privacy labels; the App Store Connect listing; TestFlight beta; a macOS CI job.
+
+**Exit criteria:** every earlier phase's exit criterion repeated on an iPhone (data survives a force-quit; a 15-item room in under 4 minutes; recognition within the Phase 3 targets; the same report as Android with identical totals); then App Store approval. App Store review is the long pole — budget one rejection for metadata, not for code.
 
 ### Where this plan stands today
 
-Phase 0 is done (above). Phase 1 is done on Android: the on-device database, rooms and items, and CameraX capture with photo storage all passed on the owner's Galaxy S22, including surviving a force-stop (v0.3.0). CI runs 25 core tests, both catalogue gates and an Android debug build on every push. It has not been built for iOS, which needs a Mac, so Phase 1's exit criterion (which includes an iOS simulator) is not yet fully met (§6, and the README for the exact verified/unverified split).
+Phase 0 is done (above). Phase 1 is done on Android: the on-device database, rooms and items, and CameraX capture with photo storage all passed on the owner's Galaxy S22, including surviving a force-stop (v0.3.0). CI runs 25 core tests, both catalogue gates and an Android debug build on every push. It has not been built for iOS, which needs a Mac, and iOS is now deferred to its own phase (§6). Phase 2's capture session, review stack, search and gallery import are built; the 2a screens passed on the phone, and gallery import and the 15-item exit test are next (the README has the exact verified/unverified split).
 
 ## 8. Timeline at a glance
 
 | Phase | Weeks | Cumulative | Milestone you can show someone |
 | --- | --- | --- | --- |
 | 0 — Recognition spike | 2 | 2 | **Done**: a report proving the idea works, with the cloud model deciding the category |
-| 1 — Foundation, both platforms | 3 | 5 | Rooms and items that survive a crash, on both stores |
+| 1 — Foundation | 3 | 5 | **Done**: rooms and items that survive a crash |
 | 2 — Walk-the-room | 3 | 8 | A 15-item room in 4 minutes, built once |
-| 3 — Recognition | 4 | 12 | Forms that fill themselves, on both platforms |
-| 4 — Evidence & export | 3 | 15 | A PDF you'd send an insurer |
-| 5 — Harden & beta | 3 | 18 | 20 households across Play and TestFlight |
-| 6 — Launch | 2 | **20** | Live on Google Play and the App Store |
+| 3 — Recognition | 3 | 11 | Forms that fill themselves |
+| 4 — Evidence & export | 3 | 14 | A PDF you'd send an insurer |
+| 5 — Harden & beta | 3 | 17 | 20 households in Play closed testing |
+| 6 — Launch | 2 | **19** | Live on Google Play |
+| iOS phase | ~4 | later | On the App Store — when Android shows viability |
 
-Roughly **4.5 months to both stores**, for one full-time developer. That is only about two weeks better than building Android first and porting later would have been: the honest saving up front is small, because the old iOS phase was already cheap on a shared core. The real return arrives afterwards — one UI to maintain, one set of form bugs, and no second codebase drifting out of step a year from now. Part-time, double it.
+Roughly **4.5 months to Google Play**, for one full-time developer; part-time, double it. The iOS phase follows only when Android justifies it. Because the logic and screens are already shared, it is about four weeks of platform work and testing, not a rewrite — that is what keeping the one-codebase structure buys.
 
-**If you only have eight weeks:** stop after Phase 2 and add a bare-bones CSV/PDF export. That ships a genuinely useful manual inventory app — rooms, photos, values, export — to both stores at once, and recognition becomes the version 1.1 update that gets you your press. This is a legitimate product, not a compromise, and it gets real users into the review flow that tells you what to build next.
+**If you only have eight weeks:** stop after Phase 2 and add a bare-bones CSV/PDF export. That ships a genuinely useful manual inventory app — rooms, photos, values, export — to Google Play, and recognition becomes the version 1.1 update that gets you your press. This is a legitimate product, not a compromise, and it gets real users into the review flow that tells you what to build next.
 
 ## 9. Risks and what to do about them
 

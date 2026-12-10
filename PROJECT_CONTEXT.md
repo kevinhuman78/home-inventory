@@ -14,7 +14,7 @@ This file carries the history of the project from its first workspace (Freebuff 
 
 | Decision | Outcome |
 | --- | --- |
-| Platforms | Android + iOS from day one, one codebase: Kotlin Multiplatform + Compose Multiplatform |
+| Platforms | One codebase (Kotlin Multiplatform + Compose Multiplatform). **Android launches first; iOS waits until Android shows viability** (owner, 9 Dec 2026). Code stays iOS-ready: shared logic and screens in `core`/`shared`, Android-only code only in the platform shell, iOS stubs kept in step with `PlatformServices`, no Android-only libraries in common code. iOS work is its own phase at the end of ROADMAP §7; earlier exit criteria are met on Android alone |
 | Module layout | `core/` (pure Kotlin), `shared/` (Compose UI), `androidApp/`, `iosApp/`, `spec/` — forced by AGP 9 |
 | Category catalogue | 32 templates + `other` fallback, as data (`spec/category-templates.v1.json`, content 2026.12.2), shippable over the air. `audio_equipment` and `musical_instrument` added after Phase 0 (ROADMAP Appendix B updated to match) |
 | Value bands | Placeholders only (`valueBandSource: placeholder-estimate-2026-12`); must be sourced before users see them |
@@ -91,11 +91,13 @@ Note on file names in this project: docs written by Claude without a folder land
 24. Owner shared an outside suggestion on insurance-grade export and asked for only the valuable, low-risk parts. ROADMAP updated: Phase 2 blur/brightness check at the shutter; Phase 3 label-photo readability check; Phase 4 adjuster .xlsx (not claimed XactContents-compatible — no published template found), sub-limit summary with user-entered limits (needs a firearms category), dated snapshot with a package fingerprint. Computed actual cash value stays post-v1 (needs sourced depreciation tables). Moving and probate products left for decision #1.
 25. Phase 2a built (v0.4.0, CI green first time, 32 tests): capture session with room switching and a dark/blurry retake prompt, review card stack, needs-review queue, item-first add, all items with search.
 26. Owner tested v0.4.0 on his S22: no issues found. Phase 2b: gallery import built (v0.4.1).
+27. Owner decided: Android first; iOS only once the Android market shows viability, with the code kept ready for it. ROADMAP §6–§8 updated: exit criteria now on Android alone, iOS gathered into its own phase (~4 weeks), timeline 19 weeks to Google Play. Phase 1 is therefore done. Asked about legal/permission issues: none block development; Google Play photo-permission policy already met by the photo picker; consent before cloud photos must be settled with decision #2 before Phase 3; privacy policy, Data safety form, licence notices before beta.
 
 ## Suggested next steps, in order
 
-1. Build the iOS side on a Mac (`cd iosApp && xcodegen generate`). Android runs on the owner's Galaxy S22.
-2. Phase 2: owner tests v0.4.1 gallery import, then the 4-minute 15-item exit test on the S22. Phase 1's exit criterion also still needs the iOS simulator (Mac).
+1. Phase 2: owner tests v0.4.1 gallery import, then the 4-minute 15-item exit test on the S22.
+2. Phase 3 (recognition), after the owner settles decision #2 (cloud on/off by default), which decides the consent screen.
+3. iOS: deferred to the iOS phase (needs a Mac), started when Android shows viability.
 
 Smaller items:
 

@@ -2,7 +2,7 @@
 
 Android and iOS from one codebase: BeforeTheLoss is a home inventory app that photographs what is in a room, recognises it, and produces an evidence package for an insurance claim.
 
-The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 1, mostly built on Android**: the shared core and the on-device database are tested; rooms and items are stored (checked on the owner's phone); CameraX capture and photo storage work on the owner's phone. Nothing has been built for iOS.
+The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 1, mostly built on Android**: the shared core and the on-device database are tested; rooms and items are stored (checked on the owner's phone); CameraX capture and photo storage work on the owner's phone. Android launches first; iOS is deferred until Android shows viability, and the code is kept ready for it (`ROADMAP.md` §6). Nothing has been built for iOS.
 
 ## Structure
 
@@ -153,10 +153,10 @@ The Python script is the commit-time gate; `CatalogValidator` in `core` is the s
 | Phase | State |
 |---|---|
 | 0 — Recognition spike | **Done, 8 Dec 2026.** 50 items + 5 serial plates on the owner's phone; decision in `docs/phase0-decision.md`. The throwaway `spike/` app was then removed (it is in git history before this commit) |
-| 1 — Foundation | **Android done**: database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage (v0.3.0) passed on the owner's phone. iOS never built |
+| 1 — Foundation | **Done** (exit criteria now on Android; iOS is its own later phase): database and repository (25 tests); rooms and items stored, survived a force-stop on the owner's phone; CameraX capture and photo storage (v0.3.0) passed on the owner's phone. iOS never built |
 | 2 — Walk-the-room loop | **2a passed on the owner's phone (v0.4.0)**: capture session with room switching and a dark/blurry retake prompt, review card stack, needs-review queue, item-first add, all items with search. 2b: gallery import built (v0.4.1, untried on a phone); then the 15-item / 4-minute exit test |
 | 3 — Recognition | Interfaces and tier-merge rules only |
 | 4 — Evidence and export | Not started |
 | 5–6 | Not started |
 
-Next concrete steps: try v0.4.1's gallery import on a phone, then the Phase 2 exit test; build iOS on a Mac (AVFoundation camera and photo store still to write).
+Next concrete steps: try v0.4.1's gallery import on a phone, then the Phase 2 exit test, then Phase 3. iOS (AVFoundation camera and photo store, first build on a Mac) waits for the iOS phase.
