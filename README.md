@@ -2,7 +2,7 @@
 
 Android and iOS from one codebase: BeforeTheLoss is a home inventory app that photographs what is in a room, recognises it, and produces an evidence package for an insurance claim.
 
-The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 1, mostly built on Android**: the shared core and the on-device database are tested; rooms and items are stored (checked on the owner's phone); CameraX capture and photo storage work on the owner's phone. Android launches first; iOS is deferred until Android shows viability, and the code is kept ready for it (`ROADMAP.md` §6). Nothing has been built for iOS.
+The plan is in `ROADMAP.md` (§4–§8 and Appendix B; revised after Phase 0). This repository is **Phase 2, mostly built (Android)**: the shared core and the on-device database are tested; rooms, items, camera capture, the review cards and search work on the owner's phone; gallery import is built but not yet tried on a phone. Android launches first; iOS is deferred until Android shows viability, and the code is kept ready for it (`ROADMAP.md` §6). Nothing has been built for iOS.
 
 ## Structure
 
