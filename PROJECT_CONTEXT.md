@@ -92,10 +92,11 @@ Note on file names in this project: docs written by Claude without a folder land
 25. Phase 2a built (v0.4.0, CI green first time, 32 tests): capture session with room switching and a dark/blurry retake prompt, review card stack, needs-review queue, item-first add, all items with search.
 26. Owner tested v0.4.0 on his S22: no issues found. Phase 2b: gallery import built (v0.4.1).
 27. Owner decided: Android first; iOS only once the Android market shows viability, with the code kept ready for it. ROADMAP §6–§8 updated: exit criteria now on Android alone, iOS gathered into its own phase (~4 weeks), timeline 19 weeks to Google Play. Phase 1 is therefore done. Asked about legal/permission issues: none block development; Google Play photo-permission policy already met by the photo picker; consent before cloud photos must be settled with decision #2 before Phase 3; privacy policy, Data safety form, licence notices before beta.
+28. Owner: the app feels "bulky", like work, everywhere. Diagnosis: all typing until recognition (Phase 3), plus admin-tool screens (stacks of equal buttons, form-style review card, to-do wording, small photos, debug numbers on the camera). Mockups made on a design canvas ("BeforeTheLoss lighter flow"): home as room tiles with the total and one camera button; room as a photo grid with one "3 new photos to check" line; a quiet camera (room tag, last shots, blurry prompt only when needed); a one-tap review card ("Looks right", Later, Confirm all) with a done screen. Navy #0F1E33 + mint #3FB68B from the icon, Inter. Not yet built into the app.
 
 ## Suggested next steps, in order
 
-1. Phase 2: owner tests v0.4.1 gallery import, then the 4-minute 15-item exit test on the S22.
+1. UI lightening pass, before Phase 3: owner reacts to the mockups on the design canvas "BeforeTheLoss lighter flow" (https://claude.ai/artifact/VKvUkMbtxkTW2ffeuuN1PK), then the app's home, room, camera and review screens are rebuilt to match. Gallery import (v0.4.1) and the 15-item exit test are then re-run on the lighter screens.
 2. Phase 3 (recognition), after the owner settles decision #2 (cloud on/off by default), which decides the consent screen.
 3. iOS: deferred to the iOS phase (needs a Mac), started when Android shows viability.
 
